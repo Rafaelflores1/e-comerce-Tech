@@ -1,0 +1,105 @@
+<div class="container py-4">
+  <div class="d-flex align-items-center justify-content-between mb-4">
+    <div>
+      <a routerLink="/mod-dashboard" class="btn btn-outline-secondary btn-sm mb-2">
+        <i class="bi bi-arrow-left"></i> Volver a Moderación
+      </a>
+      <h2 class="fw-bold text-dark mb-0">Revisar Artículos Reportados</h2>
+    </div>
+    <span class="badge bg-danger rounded-pill px-3 py-2 fs-6">
+      {{ articulosReportados.length }} Pendientes
+    </span>
+  </div>
+
+  @if (cargando) {
+    <div class="text-center py-5">
+      <div class="spinner-border text-success" role="status"></div>
+      <p class="text-muted mt-2">Cargando reportes desde el servidor...</p>
+    </div>
+  } @else {
+    <div class="row row-cols-1 row-cols-md-2 row-cols-lg-3 g-4">
+      @for (reporte of articulosReportados; track reporte.id) {
+        <div class="col">
+          <div
+            class="card h-100 shadow-sm border-0 rounded-4 overflow-hidden"
+            style="background-color: #f8f9fa; border: 1px solid #e2e8f0 !important"
+          >
+            <div
+              class="bg-danger text-white px-3 py-2 d-flex justify-content-between align-items-center"
+            >
+              <span class="fw-bold text-uppercase small">
+                <i class="bi bi-exclamation-triangle-fill me-1"></i> {{ reporte.reason }}
+              </span>
+              <span class="badge bg-dark bg-opacity-50 text-white">#{{ reporte.id }}</span>
+            </div>
+
+            <div class="card-body p-4 d-flex flex-column">
+              <div class="d-flex gap-3 mb-3 pb-3 border-bottom border-2 border-white">
+                <img
+                  [src]="getImagenUrl(reporte)"
+                  (error)="onImageError($event)"
+                  alt="Producto"
+                  class="rounded-3 object-fit-cover border shadow-sm flex-shrink-0"
+                  style="width: 75px; height: 75px"
+                />
+                <div class="overflow-hidden min-w-0">
+                  <h6 class="fw-bold text-dark mb-1 text-truncate">
+                    {{
+                      reporte.item?.title || reporte.item?.titulo || 'Artículo #' + reporte.item_id
+                    }}
+                  </h6>
+                  <p class="text-success fw-bold mb-1">
+                    <!-- Paréntesis añadidos para que el pipe currency formatee toda la expresión -->
+                    {{ (reporte.item?.price || reporte.item?.precio || 0) | currency: 'EUR' }}
+                  </p>
+                  @if (reporte.seller; as seller) {
+                    <p class="text-muted small mb-0 text-truncate">
+                      Vendedor: <strong>&#64;{{ seller.username }}</strong>
+                    </p>
+                  }
+                </div>
+              </div>
+
+              <div class="bg-white p-3 rounded-3 border border-light-subtle mb-3 flex-grow-1">
+                <div class="d-flex justify-content-between text-muted small mb-1">
+                  <span>Reportado por ID: <strong>#{{ reporte.user_id || reporte.reporter_id }}</strong></span>
+                  <span>{{ reporte.created_at | date: 'dd/MM/yyyy HH:mm' }}</span>
+                </div>
+                <p class="text-dark small mb-0 fst-italic">"{{ reporte.reason }}"</p>
+              </div>
+
+              <div class="d-flex gap-2 justify-content-between mt-auto">
+                <button
+                  class="btn btn-sm btn-outline-secondary flex-grow-1 fw-semibold"
+                  (click)="desestimarReporte(reporte.id)"
+                >
+                  <i class="bi bi-x-circle me-1"></i> Desestimar
+                </button>
+
+                <button
+                  class="btn btn-sm btn-danger flex-grow-1 fw-semibold shadow-sm"
+                  (click)="eliminarArticulo(reporte.id)"
+                >
+                  <i class="bi bi-trash-fill me-1"></i> Borrar Anuncio
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+      } @empty {
+        <div class="col-12">
+          <div
+            class="card border-0 shadow-sm text-center py-5 rounded-4"
+            style="background-color: #f8f9fa"
+          >
+            <div class="card-body">
+              <i class="bi bi-check-circle-fill fs-1 text-success mb-2 d-block"></i>
+              <h5 class="fw-bold text-dark mb-1">¡Sin reportes pendientes!</h5>
+              <p class="text-muted small mb-0">No hay ningún artículo pendiente de moderación.</p>
+            </div>
+          </div>
+        </div>
+      }
+    </div>
+  }
+</div>

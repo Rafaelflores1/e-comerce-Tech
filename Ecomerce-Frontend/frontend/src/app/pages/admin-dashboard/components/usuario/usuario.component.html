@@ -1,0 +1,138 @@
+<!-- Grid de Tarjetas de Usuarios con Color y Contraste -->
+<div class="row row-cols-1 row-cols-md-2 row-cols-lg-3 g-4 mb-4">
+  @for (usuario of listaUsuariosMostrar; track usuario.id) {
+    <div class="col">
+      <div 
+        class="card h-100 shadow-sm border-0 rounded-4 overflow-hidden" 
+        style="background-color: #f8f9fa; border: 1px solid #e2e8f0 !important;"
+      >
+        <!-- Franja de color superior según Rol / Estado -->
+        <div 
+          class="px-3 py-2 d-flex align-items-center justify-content-between text-white"
+          [ngClass]="{
+            'bg-dark bg-gradient': usuario.role === 'admin',
+            'bg-primary bg-gradient': usuario.role === 'moderator',
+            'bg-secondary bg-gradient': usuario.role === 'user' && usuario.status === 'active',
+            'bg-danger bg-gradient': usuario.status !== 'active'
+          }"
+        >
+          <div class="d-flex align-items-center gap-1.5 small fw-bold text-uppercase">
+            <i class="bi" [ngClass]="usuario.role === 'admin' ? 'bi-shield-lock-fill' : 'bi-person-fill'"></i>
+            <span>{{ usuario.role }}</span>
+          </div>
+          <span 
+            class="badge rounded-pill fw-semibold"
+            [ngClass]="usuario.status === 'active' ? 'bg-success text-white' : 'bg-warning text-dark'"
+          >
+            {{ usuario.status === 'active' ? '● Activo' : '● Bloqueado' }}
+          </span>
+        </div>
+
+        <div class="card-body p-4 d-flex flex-column">
+          <!-- Avatar, Username y Email -->
+          <div class="d-flex align-items-center gap-3 mb-3">
+            <div class="flex-shrink-0">
+              @if (usuario.avatar_url) {
+                <img
+                  [src]="usuario.avatar_url"
+                  alt="Avatar"
+                  width="55"
+                  height="55"
+                  class="rounded-circle object-fit-cover border border-2 border-white shadow-sm"
+                />
+              } @else {
+                <div class="rounded-circle bg-white d-flex align-items-center justify-content-center border shadow-sm text-secondary" style="width: 55px; height: 55px;">
+                  <i class="bi bi-person fs-3"></i>
+                </div>
+              }
+            </div>
+            <div class="overflow-hidden flex-grow-1">
+              <h5 class="card-title fw-bold text-dark mb-0 text-truncate">{{ usuario.username }}</h5>
+              <p class="card-subtitle text-muted small text-truncate mb-0">{{ usuario.email }}</p>
+            </div>
+          </div>
+
+          <!-- Botones de Acción -->
+          <div class="mt-auto pt-3 d-flex gap-2 justify-content-end border-top border-2 border-white">
+            <button 
+              class="btn btn-sm btn-warning d-flex align-items-center gap-1 text-dark fw-semibold shadow-sm" 
+              (click)="cambiarEstado(usuario)"
+            >
+              <i class="bi" [ngClass]="usuario.status === 'active' ? 'bi-slash-circle' : 'bi-check-circle'"></i>
+              {{ usuario.status === 'active' ? 'Bloquear' : 'Desbloquear' }}
+            </button>
+
+            <button 
+              class="btn btn-sm btn-danger d-flex align-items-center gap-1 fw-semibold shadow-sm" 
+              (click)="eliminarUser(usuario.id)"
+            >
+              <i class="bi bi-trash"></i>
+              Eliminar
+            </button>
+
+            <button
+              class="btn btn-sm btn-info text-white d-flex align-items-center gap-1 fw-semibold shadow-sm"
+              (click)="seleccionarUsuarioParaEditar(usuario)"
+            >
+              <i class="bi bi-pencil-square"></i>
+              Editar
+            </button>
+          </div>
+
+        </div>
+      </div>
+    </div>
+  } @empty {
+    <div class="col-12">
+      <div class="card border-0 shadow-sm text-center py-5 rounded-4" style="background-color: #f8f9fa;">
+        <div class="card-body">
+          <i class="bi bi-people fs-1 text-muted mb-2 d-block"></i>
+          <h5 class="fw-bold text-muted mb-0">No existen usuarios en la plataforma.</h5>
+        </div>
+      </div>
+    </div>
+  }
+</div>
+
+<!-- Formulario de Edición de Usuario -->
+@if (usuariosSeleccionadosId !== null) {
+  <div class="card border-warning mb-4 shadow-sm rounded-4 overflow-hidden">
+    <div class="card-header bg-warning text-dark fw-bold d-flex align-items-center gap-2 py-3">
+      <i class="bi bi-pencil-square"></i>
+      Modificar Información del Usuario (ID: {{ usuariosSeleccionadosId }})
+    </div>
+    <div class="card-body p-4 bg-light-subtle">
+      <form [formGroup]="miFormularioEdicion" (ngSubmit)="guardarCambiosUsuario()">
+        <div class="row g-3">
+          <div class="col-12 col-md-4">
+            <label class="form-label fw-semibold text-dark">Username</label>
+            <input type="text" class="form-control border-light-subtle shadow-sm" formControlName="username" />
+          </div>
+
+          <div class="col-12 col-md-4">
+            <label class="form-label fw-semibold text-dark">Imagen del usuario</label>
+            <input type="text" class="form-control border-light-subtle shadow-sm" formControlName="avatar_url" />
+          </div>
+
+          <div class="col-12 col-md-4">
+            <label class="form-label fw-semibold text-dark">Rol Asignado</label>
+            <select class="form-select border-light-subtle shadow-sm" formControlName="role">
+              <option value="moderator">Moderador</option>
+              <option value="admin">Administrador</option>
+              <option value="user">Usuario</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="mt-4 text-end">
+          <button type="button" class="btn btn-secondary me-2 rounded-pill px-4" (click)="cancelarEdicion()">
+            Cancelar
+          </button>
+          <button type="submit" class="btn btn-warning rounded-pill px-4 fw-bold shadow-sm" [disabled]="miFormularioEdicion.invalid">
+            Guardar Cambios
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+}
