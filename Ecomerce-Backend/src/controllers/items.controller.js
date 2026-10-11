@@ -3,6 +3,14 @@ const Photo = require("../models/photo.model");
 const { removePhotoFile } = require("../utils/photo-file.util");
 const pool = require("../config/db")
 
+// Normaliza un valor de coordenada que puede venir como string/array desde FormData.
+const toCoord = (value) => {
+  const v = Array.isArray(value) ? value[0] : value;
+  if (v === undefined || v === null || v === '') return undefined;
+  const n = Number(v);
+  return Number.isFinite(n) ? n : undefined;
+};
+
 // Público: todos los artículos publicados con filtros opcionales por query string
 async function getItems(req, res, next) {
   try {
@@ -100,6 +108,8 @@ async function createItem(req, res, next) {
     const category_id = Number(rawCategoryId);
     const brand_id = rawBrandId ? Number(rawBrandId) : null;
     const price = Number(rawPrice);
+    const latitude = toCoord(req.body.latitude) ?? null;
+    const longitude = toCoord(req.body.longitude) ?? null;
 
     // 3. Verificar que las FK existen antes de insertar
     const categoryOk = await ItemModel.categoryExists(category_id);
@@ -127,6 +137,8 @@ async function createItem(req, res, next) {
       item_condition,
       status: status || 'published',
       location,
+      latitude,
+      longitude,
     });
 
     // 5. Si Multer procesó archivos, guárdalos en la tabla item_photos
@@ -167,8 +179,12 @@ async function updateItem(req, res, next) {
     price,
     item_condition,
     status,
-    location,
   } = req.body;
+
+  // Se conservan los valores actuales si el cliente no los envía (updates parciales)
+  const location = req.body.location ?? item.location;
+  const latitude = toCoord(req.body.latitude) ?? item.latitude;
+  const longitude = toCoord(req.body.longitude) ?? item.longitude;
 
   if (!category_id || !title || !price || !item_condition) {
     return res
@@ -199,6 +215,8 @@ async function updateItem(req, res, next) {
     item_condition,
     status,
     location,
+    latitude,
+    longitude,
   });
 
   // Gestión de fotos: si el cliente envía 'keep_photo_ids', se eliminan las que

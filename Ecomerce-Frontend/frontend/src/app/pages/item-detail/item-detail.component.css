@@ -81,3 +81,13 @@
 .bi-geo-alt-fill {
   color: #dc3545;
 }
+
+/* Mapa de ubicación aproximada */
+.map-container {
+  height: 280px;
+  width: 100%;
+}
+
+.map-container .leaflet-container {
+  border-radius: 12px;
+}

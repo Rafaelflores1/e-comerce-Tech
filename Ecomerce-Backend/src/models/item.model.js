@@ -72,7 +72,7 @@ async function findAll({ category_id, brand_id, min_price, max_price, item_condi
 
 async function findById(id) {
     const [rows] = await pool.query(`
-        SELECT i.id, i.title, i.model, i.description, i.specs, i.price, i.item_condition, i.status, i.location, i.created_at, i.updated_at,
+        SELECT i.id, i.title, i.model, i.description, i.specs, i.price, i.item_condition, i.status, i.location, i.latitude, i.longitude, i.created_at, i.updated_at,
                i.category_id, c.name AS category_name,
                i.brand_id, b.name AS brand_name,
                i.user_id, u.username, u.avatar_url
@@ -94,10 +94,10 @@ async function findById(id) {
     return { ...rows[0], photos };
 }
 
-async function create({ user_id, category_id, brand_id, title, model, description, specs, price, item_condition, status, location }) {
+async function create({ user_id, category_id, brand_id, title, model, description, specs, price, item_condition, status, location, latitude, longitude }) {
   const [result] = await pool.query(
-    `INSERT INTO items (user_id, category_id, brand_id, title, model, description, specs, price, item_condition, status, location)
-     VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+    `INSERT INTO items (user_id, category_id, brand_id, title, model, description, specs, price, item_condition, status, location, latitude, longitude)
+     VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
     [
       user_id, 
       category_id, 
@@ -109,20 +109,23 @@ async function create({ user_id, category_id, brand_id, title, model, descriptio
       price, 
       item_condition, 
       status || 'published',
-      location || null
+      location || null,
+      latitude ?? null,
+      longitude ?? null
     ]
   );
   return result.insertId;
 }
 
-async function update(id, { category_id, brand_id, title, model, description, specs, price, item_condition, status, location }) {
+async function update(id, { category_id, brand_id, title, model, description, specs, price, item_condition, status, location, latitude, longitude }) {
   const [result] = await pool.query(
     `UPDATE items
      SET category_id = ?, brand_id = ?, title = ?, model = ?, description = ?, specs = ?,
-         price = ?, item_condition = ?, status = ?, location = ?
+         price = ?, item_condition = ?, status = ?, location = ?, latitude = ?, longitude = ?
      WHERE id = ?`,
     [category_id, brand_id || null, title, model || null, description || null,
-     specs ? JSON.stringify(specs) : null, price, item_condition, status, location || null, id]
+     specs ? JSON.stringify(specs) : null, price, item_condition, status, location || null,
+     latitude ?? null, longitude ?? null, id]
   );
   return result.affectedRows;
 }

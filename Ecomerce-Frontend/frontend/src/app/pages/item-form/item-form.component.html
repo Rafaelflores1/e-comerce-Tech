@@ -129,6 +129,22 @@
               <div class="invalid-feedback">Debe contener al menos 3 caracteres.</div>
             }
           </div>
+
+          <p class="text-muted small mt-3 mb-2">
+            Haz clic en el mapa para marcar la zona aproximada del artículo (no se muestra la dirección exacta).
+          </p>
+          <div class="d-flex flex-wrap gap-2 align-items-center mb-2">
+            <button type="button" class="btn btn-outline-success btn-sm" (click)="locateFromText()">
+              <i class="bi bi-search"></i> Buscar según la localización
+            </button>
+            @if (itemForm.get('latitude')?.value != null && itemForm.get('longitude')?.value != null) {
+              <span class="small text-muted">
+                <i class="bi bi-pin-map-fill text-success"></i>
+                {{ itemForm.get('latitude')?.value }}, {{ itemForm.get('longitude')?.value }}
+              </span>
+            }
+          </div>
+          <div id="picker-map" class="rounded-3 map-picker"></div>
         </div>
 
         <!-- Fila: Descripción -->

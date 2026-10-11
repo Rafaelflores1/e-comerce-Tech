@@ -28,6 +28,7 @@ export interface IItemFilters {
   search?: string;
   category_id?: number;
   item_condition?: string;
+  location?: string;
   min_price?: number;
   max_price?: number;
   page?: number;

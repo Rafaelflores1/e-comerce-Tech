@@ -1,11 +1,14 @@
-import { ChangeDetectorRef, Component, inject, OnInit } from '@angular/core';
+import { ChangeDetectorRef, Component, inject, OnDestroy, OnInit } from '@angular/core';
 import { CommonModule } from '@angular/common';
+import { HttpClient } from '@angular/common/http';
 import { FormBuilder, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { ItemService } from '../../service/item.service';
 import { AuthService } from '../../service/auth.service';
 import { IItem } from '../../interface/iitem.interface';
+import { lastValueFrom } from 'rxjs';
 import Swal from 'sweetalert2';
+import type * as Leaflet from 'leaflet';
 
 @Component({
   selector: 'app-item-form',
@@ -14,7 +17,7 @@ import Swal from 'sweetalert2';
   templateUrl: './item-form.component.html',
   styleUrls: ['./item-form.component.css'],
 })
-export class ItemFormComponent implements OnInit {
+export class ItemFormComponent implements OnInit, OnDestroy {
   private dataLoaded: boolean = false;
   private fb = inject(FormBuilder);
   private route = inject(ActivatedRoute);
@@ -22,6 +25,7 @@ export class ItemFormComponent implements OnInit {
   private itemService = inject(ItemService);
   private authService = inject(AuthService);
   private cdr = inject(ChangeDetectorRef)
+  private http = inject(HttpClient);
 
   itemForm!: FormGroup;
   isEditMode: boolean = false;
@@ -29,6 +33,9 @@ export class ItemFormComponent implements OnInit {
   isLoading: boolean = false;
   categories: { id: number; name: string }[] = [];
   conditions: { value: string; label: string }[] = [];
+
+  private pickerMap?: Leaflet.Map;
+  private pickerMarker?: Leaflet.CircleMarker;
   
   existingPhotos: { id: number; url: string }[] = []; // Fotos ya guardadas (solo edición)
   newPhotos: { file: File; url: string }[] = [];     // Ficheros nuevos a subir + previsualización
@@ -54,6 +61,9 @@ export class ItemFormComponent implements OnInit {
       this.isEditMode = true;
       this.itemId = +idParam;
       this.loadItemData(this.itemId);
+    } else {
+      // Crear: el formulario ya es visible, inicializamos el mapa tras el primer render
+      setTimeout(() => this.renderPicker());
     }
   }
 
@@ -64,6 +74,8 @@ export class ItemFormComponent implements OnInit {
       category_id: ['', [Validators.required]],
       item_condition: ['', [Validators.required]],
       location: ['', [Validators.required, Validators.minLength(3)]],
+      latitude: [null],
+      longitude: [null],
       description: ['', [Validators.maxLength(1000)]],
     });
   }
@@ -100,6 +112,8 @@ export class ItemFormComponent implements OnInit {
         category_id: item.category_id,
         item_condition: item.item_condition,
         location: item.location,
+        latitude: item.latitude ?? null,
+        longitude: item.longitude ?? null,
         description: item.description,
       });
 
@@ -114,7 +128,100 @@ export class ItemFormComponent implements OnInit {
     } finally {
       this.isLoading = false; // Esto quita el spinner de forma definitiva
       this.cdr.detectChanges()
+      this.renderPicker(this.itemForm.get('latitude')?.value, this.itemForm.get('longitude')?.value);
     }
+  }
+
+  private async renderPicker(lat?: number | null, lng?: number | null): Promise<void> {
+    const el = document.getElementById('picker-map');
+    if (!el) return;
+
+    // Leaflet se carga bajo demanda para no engordar el bundle inicial
+    const L = await import('leaflet');
+
+    this.destroyPicker();
+
+    const hasCoords = lat != null && lng != null && !isNaN(Number(lat)) && !isNaN(Number(lng));
+    const center: Leaflet.LatLngExpression = hasCoords ? [Number(lat), Number(lng)] : [40.0, -3.7];
+
+    const map = L.map(el).setView(center, hasCoords ? 12 : 5);
+    L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+      maxZoom: 19,
+      attribution: '&copy; OpenStreetMap',
+    }).addTo(map);
+
+    const makeMarker = (latlng: Leaflet.LatLngExpression): Leaflet.CircleMarker =>
+      L.circleMarker(latlng, {
+        radius: 8,
+        color: '#ffffff',
+        weight: 2,
+        fillColor: '#198754',
+        fillOpacity: 1,
+      }).addTo(map);
+
+    if (hasCoords) {
+      this.pickerMarker = makeMarker([Number(lat), Number(lng)]);
+    }
+
+    map.on('click', (e: Leaflet.LeafletMouseEvent) => {
+      const { lat: clat, lng: clng } = e.latlng;
+      this.itemForm.patchValue({ latitude: +clat.toFixed(6), longitude: +clng.toFixed(6) });
+      if (this.pickerMarker) {
+        this.pickerMarker.setLatLng(e.latlng);
+      } else {
+        this.pickerMarker = makeMarker(e.latlng);
+      }
+      this.cdr.detectChanges();
+    });
+
+    this.pickerMap = map;
+  }
+
+  private destroyPicker(): void {
+    if (this.pickerMap) {
+      this.pickerMap.remove();
+      this.pickerMap = undefined;
+      this.pickerMarker = undefined;
+    }
+  }
+
+  async locateFromText(): Promise<void> {
+    const q = (this.itemForm.get('location')?.value || '').trim();
+    if (!q || !this.pickerMap) return;
+
+    try {
+      const url = `https://nominatim.openstreetmap.org/search?format=json&limit=1&q=${encodeURIComponent(q)}`;
+      const res: any = await lastValueFrom(this.http.get(url));
+
+      if (Array.isArray(res) && res.length > 0) {
+        const L = await import('leaflet');
+        const lat = Number(res[0].lat);
+        const lng = Number(res[0].lon);
+        this.pickerMap.setView([lat, lng], 13);
+        this.itemForm.patchValue({ latitude: +lat.toFixed(6), longitude: +lng.toFixed(6) });
+        if (this.pickerMarker) {
+          this.pickerMarker.setLatLng([lat, lng]);
+        } else {
+          this.pickerMarker = L.circleMarker([lat, lng], {
+            radius: 8,
+            color: '#ffffff',
+            weight: 2,
+            fillColor: '#198754',
+            fillOpacity: 1,
+          }).addTo(this.pickerMap);
+        }
+        this.cdr.detectChanges();
+      } else {
+        Swal.fire('Sin resultados', 'No se encontró esa localización. Marca la zona manualmente en el mapa.', 'info');
+      }
+    } catch (err) {
+      console.error('Error al geocodificar la localización:', err);
+      Swal.fire('Error', 'No se pudo buscar la dirección. Marca la zona manualmente en el mapa.', 'warning');
+    }
+  }
+
+  ngOnDestroy(): void {
+    this.destroyPicker();
   }
 
   checkControl(controlName: string, errorName: string): boolean | undefined {
@@ -172,6 +279,15 @@ async onSubmit(): Promise<void> {
     formData.append('category_id', this.itemForm.get('category_id')?.value);
     formData.append('item_condition', this.itemForm.get('item_condition')?.value);
     formData.append('location', this.itemForm.get('location')?.value);
+
+    const lat = this.itemForm.get('latitude')?.value;
+    const lng = this.itemForm.get('longitude')?.value;
+    if (lat !== null && lat !== undefined && lat !== '') {
+      formData.append('latitude', String(lat));
+    }
+    if (lng !== null && lng !== undefined && lng !== '') {
+      formData.append('longitude', String(lng));
+    }
 
     
     // Si la descripción es opcional, controlamos que no vaya vacía o nula

@@ -1,4 +1,4 @@
-import { Component, inject, OnInit, signal } from '@angular/core';
+import { Component, inject, OnInit, OnDestroy, ChangeDetectorRef, signal } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { ItemService } from '../../service/item.service';
@@ -6,6 +6,7 @@ import { AuthService } from '../../service/auth.service';
 import { IItem } from '../../interface/iitem.interface';
 import Swal from 'sweetalert2';
 import { MessageServiceServices } from '../../service/message-service.services';
+import type * as Leaflet from 'leaflet';
 
 @Component({
   selector: 'app-item-detail',
@@ -14,14 +15,16 @@ import { MessageServiceServices } from '../../service/message-service.services';
   templateUrl: './item-detail.component.html',
   styleUrls: ['./item-detail.component.css']
 })
-export class ItemDetailComponent implements OnInit {
+export class ItemDetailComponent implements OnInit, OnDestroy {
   private route = inject(ActivatedRoute);
   private router = inject(Router);
   private itemService = inject(ItemService);
   public authService = inject(AuthService);
+  private cdr = inject(ChangeDetectorRef);
   item = signal<IItem | null>(null);
   private messageService = inject(MessageServiceServices)
 
+  private detailMap?: Leaflet.Map;
   
   activePhoto = '';
   isLoading = signal(true); // Cambiado a Signal 
@@ -54,6 +57,61 @@ async loadItem(id: number) {
   } finally {
     this.isLoading.set(false); 
   }
+
+  // En zoneless forzamos el render y luego inicializamos Leaflet sobre el contenedor ya presente
+  this.cdr.detectChanges();
+  this.renderMapIfPossible();
+}
+
+private async renderMapIfPossible(): Promise<void> {
+  const it = this.item();
+  if (!it || it.latitude == null || it.longitude == null) return;
+
+  const el = document.getElementById('item-map');
+  if (!el) return;
+
+  // Leaflet se carga bajo demanda para no engordar el bundle inicial
+  const L = await import('leaflet');
+
+  this.destroyMap();
+
+  const lat = Number(it.latitude);
+  const lng = Number(it.longitude);
+
+  const map = L.map(el, { scrollWheelZoom: false }).setView([lat, lng], 13);
+  L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+    maxZoom: 19,
+    attribution: '&copy; OpenStreetMap',
+  }).addTo(map);
+
+  // Zona aproximada (no la dirección exacta del vendedor)
+  L.circle([lat, lng], {
+    radius: 1500,
+    color: '#198754',
+    fillColor: '#198754',
+    fillOpacity: 0.15,
+  }).addTo(map);
+
+  L.circleMarker([lat, lng], {
+    radius: 8,
+    color: '#ffffff',
+    weight: 2,
+    fillColor: '#198754',
+    fillOpacity: 1,
+  }).addTo(map);
+
+  this.detailMap = map;
+}
+
+private destroyMap(): void {
+  if (this.detailMap) {
+    this.detailMap.remove();
+    this.detailMap = undefined;
+  }
+}
+
+ngOnDestroy(): void {
+  this.destroyMap();
 }
 
   // Cambiar la foto principal por la seleccionada en las miniaturas

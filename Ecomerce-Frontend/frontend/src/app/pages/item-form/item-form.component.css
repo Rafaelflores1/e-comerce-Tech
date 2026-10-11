@@ -47,3 +47,14 @@
 .invalid-feedback {
   font-weight: 500;
 }
+
+/* Selector de ubicación en el mapa */
+.map-picker {
+  height: 300px;
+  width: 100%;
+  border: 1px solid rgba(0, 0, 0, 0.08);
+}
+
+.map-picker .leaflet-container {
+  border-radius: 12px;
+}

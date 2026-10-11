@@ -21,7 +21,15 @@ export class ItemService {
   // Función auxiliar para formatear la URL de la imagen del ítem
   private mapItemImages(item: any): any {
     if (!item) return item;
-    
+
+    // Normaliza las coordenadas (MySQL DECIMAL las devuelve como string)
+    if (item.latitude !== null && item.latitude !== undefined && item.latitude !== '') {
+      item.latitude = Number(item.latitude);
+    }
+    if (item.longitude !== null && item.longitude !== undefined && item.longitude !== '') {
+      item.longitude = Number(item.longitude);
+    }
+
     // Si el item trae una propiedad 'url' o 'cover_photo' suelta
     if (item.url && !item.url.startsWith('http')) {
       item.url = `${this.serverUrl}${item.url}`;
@@ -42,6 +50,7 @@ export class ItemService {
     search?: string; 
     category_id?: number; 
     item_condition?: string; 
+    location?: string;
     min_price?: number; 
     max_price?: number; 
     page?: number; 

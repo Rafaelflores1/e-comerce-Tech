@@ -64,6 +64,8 @@ CREATE TABLE items (
   item_condition ENUM('new', 'like_new', 'good', 'fair', 'poor') NOT NULL,
   status         ENUM('draft', 'published', 'under_review', 'removed', 'sold') NOT NULL DEFAULT 'draft',
   location       VARCHAR(150),
+  latitude       DECIMAL(9, 6),
+  longitude      DECIMAL(9, 6),
   created_at     DATETIME DEFAULT CURRENT_TIMESTAMP,
   updated_at     DATETIME DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
   FOREIGN KEY (user_id)     REFERENCES users(id)      ON DELETE CASCADE,
