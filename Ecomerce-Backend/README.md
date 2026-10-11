@@ -136,7 +136,7 @@ cp .env.example .env
 
 ```bash
 mysql -u root -p < db/BBDD.sql
-mysql -u root -p secondhand_platform < db/seed_data.sql
+mysql -u root -p Proyecto_Final_UNIR < db/seed_data.sql
 ```
 
 > El *seed* incluye usuarios de los tres roles y ~35 artículos ya publicados, ideal para desarrollar el frontend con datos realistas.
@@ -159,7 +159,7 @@ La API queda disponible en `http://localhost:3000` y la documentación interacti
 | `DB_PORT` | Puerto de MySQL | `3306` |
 | `DB_USER` | Usuario de MySQL | `root` |
 | `DB_PASS` | Contraseña de MySQL | — |
-| `DB_NAME` | Nombre de la base de datos | `secondhand_platform` |
+| `DB_NAME` | Nombre de la base de datos | `Proyecto_Final_UNIR` |
 | `JWT_SECRET` | Clave secreta para firmar los tokens | *(cadena aleatoria larga)* |
 | `JWT_EXPIRES_IN` | Caducidad del token | `7d` |
 
