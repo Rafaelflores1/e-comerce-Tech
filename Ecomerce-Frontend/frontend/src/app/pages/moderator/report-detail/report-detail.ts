@@ -1,6 +1,7 @@
 import { Component, inject, OnInit, ChangeDetectorRef } from '@angular/core';
 import { ActivatedRoute, Router } from '@angular/router';
 import { ModerationService } from '../../../service/moderation.services';
+import { environment } from '../../../../environments/environment';
 import Swal from 'sweetalert2';
 
 @Component({
@@ -56,7 +57,7 @@ export class ReportDetailComponent implements OnInit {
           ubicacion: r.item_location || 'No especificada',
           estado: this.conditionLabels[r.item_condition] || r.item_condition || 'No especificado',
           imagen: r.item_image_url
-            ? (r.item_image_url.startsWith('http') ? r.item_image_url : `http://localhost:3000/${r.item_image_url}`)
+            ? (r.item_image_url.startsWith('http') ? r.item_image_url : `${environment.serverUrl}/${r.item_image_url}`)
             : '',
           motivo: r.reason || 'Sin motivo especificado',
           descripcion: r.item_description || 'Sin descripción.',

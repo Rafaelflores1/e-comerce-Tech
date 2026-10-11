@@ -2,13 +2,14 @@ import { HttpClient } from '@angular/common/http';
 import { inject, Injectable } from '@angular/core';
 import { IGlobalStatsPayload, IUser, IUserEditForm, IUserListResponse } from '../interface/iuser.interface';
 import { lastValueFrom } from 'rxjs';
+import { environment } from '../../environments/environment';
 
 @Injectable({
   providedIn: 'root',
 })
 export class IUserServices {
   private httpClient = inject(HttpClient);
-  private baseUrl = 'http://localhost:3000/api';
+  private baseUrl = environment.apiUrl;
   cacheEstadisticas: IGlobalStatsPayload | null = null;
   getAllPromises(): Promise<IUser[]> {
     const token = localStorage.getItem('token');
@@ -66,7 +67,7 @@ export class IUserServices {
       'Authorization': `Bearer ${token}`
     }
   };
-  const response = await fetch('http://localhost:3000/api/admin/stats', opciones); 
+  const response = await fetch(`${environment.apiUrl}/admin/stats`, opciones); 
   
   if (!response.ok) {
     throw new Error(`Error de conexión: ${response.status} - No autorizado`);

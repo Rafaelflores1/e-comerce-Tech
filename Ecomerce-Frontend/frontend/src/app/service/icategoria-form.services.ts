@@ -3,6 +3,7 @@ import { ICategoriaForm } from '../interface/icategoria-form.interface';
 import { lastValueFrom } from 'rxjs';
 import { HttpClient } from '@angular/common/http';
 import { IUser } from '../interface/iuser.interface';
+import { environment } from '../../environments/environment';
 
 @Injectable({
   providedIn: 'root',
@@ -10,7 +11,7 @@ import { IUser } from '../interface/iuser.interface';
 export class ICategoriaFormServices {
   arrayCategorias = signal<ICategoriaForm>;
   private httpClient = inject(HttpClient);
-  private baseUrl = 'http://localhost:3000/api';
+  private baseUrl = environment.apiUrl;
 
   async getAllPromises(): Promise<ICategoriaForm[]> {
     try {

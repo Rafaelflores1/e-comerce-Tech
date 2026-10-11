@@ -3,7 +3,7 @@
   <!-- 1. BLOQUE DE LA IMAGEN -->
   <div class="card-img-container position-relative overflow-hidden bg-light">
     @if (item().cover_photo) {
-      <img [src]="item().cover_photo?.startsWith('http') || item().cover_photo?.startsWith('assets') ? item().cover_photo : 'http://localhost:3000/uploads-imagen/' + item().cover_photo" 
+      <img [src]="item().cover_photo?.startsWith('http') || item().cover_photo?.startsWith('assets') ? item().cover_photo : serverUrl + item().cover_photo" 
        [alt]="item().title" 
        class="card-img-top product-image">
     } @else {

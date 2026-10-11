@@ -3,13 +3,14 @@ import { HttpClient, HttpHeaders } from '@angular/common/http';
 import { tap, firstValueFrom, Observable } from 'rxjs';
 import { IUser } from '../interface/iuser.interface';
 import { AuthResponse, LoginCredentials } from '../interface/auth-response.interface';
+import { environment } from '../../environments/environment';
 
 @Injectable({
   providedIn: 'root',
 })
 export class AuthService {
   private http = inject(HttpClient);
-  private apiUrl = 'http://localhost:3000/api/auth';
+  private apiUrl = `${environment.serverUrl}/api/auth`;
 
   private currentUserSignal = signal<Partial<IUser> | null>(null);
 

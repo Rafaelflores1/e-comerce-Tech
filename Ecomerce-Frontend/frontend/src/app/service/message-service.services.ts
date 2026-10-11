@@ -1,12 +1,13 @@
 import { HttpClient, HttpHeaders } from '@angular/common/http';
 import { Injectable } from '@angular/core';
 import { firstValueFrom } from 'rxjs';
+import { environment } from '../../environments/environment';
 
 @Injectable({
   providedIn: 'root',
 })
 export class MessageServiceServices {
-  private apiUrl = 'http://localhost:3000/api/messages';
+  private apiUrl = `${environment.serverUrl}/api/messages`;
 
   constructor(private http: HttpClient) {}
 

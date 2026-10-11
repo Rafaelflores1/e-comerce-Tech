@@ -2,6 +2,7 @@ import { inject, Injectable } from '@angular/core';
 import { HttpClient, HttpHeaders } from '@angular/common/http';
 import { Observable } from 'rxjs';
 import { ReportedProduct, ReportItem } from '../interface/reported-product.interface';
+import { environment } from '../../environments/environment';
 
 export interface ModeracionStats {
   reports: {
@@ -26,7 +27,7 @@ export interface ModeracionStats {
 })
 export class ModerationService {
   private http = inject(HttpClient);
-  private apiUrl = 'http://localhost:3000/api';
+  private apiUrl = environment.apiUrl;
 
   private getHeaders(): HttpHeaders {
     const token = localStorage.getItem('token');

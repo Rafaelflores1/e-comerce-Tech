@@ -1,0 +1,12 @@
+/*
+  !index.html
+  !assets/**
+  !*.js
+  !*.css
+  !*.png
+  !*.jpg
+  !*.svg
+  !*.ico
+  !*.woff2
+  !*.woff
+  !*.ttf

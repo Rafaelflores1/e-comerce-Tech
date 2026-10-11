@@ -3,6 +3,7 @@ import { RouterLink } from '@angular/router';
 import { CommonModule } from '@angular/common';
 import { IItem } from '../../interface/iitem.interface';
 import { AuthService } from '../../service/auth.service';
+import { environment } from '../../../environments/environment';
 import Swal from 'sweetalert2';
 
 @Component({
@@ -14,6 +15,7 @@ import Swal from 'sweetalert2';
 })
 export class ItemCardComponent {
   authService = inject(AuthService);
+  serverUrl = environment.serverUrl + '/uploads-imagen/';
 
   // Usamos el input signal de Angular moderno
   item = input.required<IItem>();

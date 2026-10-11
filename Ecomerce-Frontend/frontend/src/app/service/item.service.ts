@@ -2,14 +2,15 @@ import { HttpClient, HttpHeaders, HttpParams } from '@angular/common/http';
 import { inject, Injectable } from '@angular/core';
 import { IItem } from '../interface/iitem.interface';
 import { lastValueFrom } from 'rxjs';
+import { environment } from '../../environments/environment';
 
 @Injectable({
   providedIn: 'root',
 })
 export class ItemService {
   private httpClient = inject(HttpClient);
-  private baseUrl = 'http://localhost:3000/api/items';
-  private serverUrl = 'http://localhost:3000/uploads-imagen/'; // <--- URL base de tus imágenes
+  private baseUrl = `${environment.apiUrl}/items`;
+  private serverUrl = `${environment.serverUrl}/uploads-imagen/`; // <--- URL base de tus imágenes
 
   private getHeaders(): HttpHeaders {
     const token = localStorage.getItem('token'); 
@@ -116,7 +117,7 @@ export class ItemService {
 
   async getCategories(): Promise<{ id: number; name: string }[]> {
     return await lastValueFrom(
-      this.httpClient.get<{ id: number; name: string }[]>('http://localhost:3000/api/categories')
+      this.httpClient.get<{ id: number; name: string }[]>(`${environment.apiUrl}/categories`)
     );
   }
 

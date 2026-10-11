@@ -2,6 +2,7 @@ import { Component, inject, OnInit, ChangeDetectorRef, NgZone } from '@angular/c
 import { RouterLink } from '@angular/router';
 import { CurrencyPipe, DatePipe } from '@angular/common';
 import { ModerationService } from '../../../service/moderation.services';
+import { environment } from '../../../../environments/environment';
 import Swal from 'sweetalert2';
 
 @Component({
@@ -140,7 +141,7 @@ export class ReportedProductsComponent implements OnInit {
       return rawUrl;
     }
 
-    const backendBaseUrl = 'http://localhost:3000';
+    const backendBaseUrl = environment.serverUrl;
     const cleanPath = rawUrl.startsWith('/') ? rawUrl : `/${rawUrl}`;
     
     return `${backendBaseUrl}${cleanPath}`;
