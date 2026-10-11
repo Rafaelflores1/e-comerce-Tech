@@ -13,9 +13,12 @@ async function getItems(req, res, next) {
       item_condition,
       status,
       search,
-      page = 1,
-      per_page = 6,
+      page,
+      per_page,
     } = req.query;
+
+    const pageNum = Math.max(Number(page) || 1, 1);
+    const perPageNum = Math.min(Number(per_page) || 6, 50);
 
     // 2. Se los pasamos al modelo
     const data = await ItemModel.findAll({
@@ -26,8 +29,8 @@ async function getItems(req, res, next) {
       item_condition,
       status,
       search,
-      page,
-      per_page,
+      page: pageNum,
+      per_page: perPageNum,
     });
 
     // 3. Calculamos el total de páginas
@@ -53,9 +56,15 @@ async function getItem(req, res, next) {
   res.json(item);
 }
 
-// Público: todos los artículos de un usuario concreto
+// Público: todos los artículos de un usuario concreto (solo publicados salvo dueño/admin)
 async function getUserItems(req, res, next) {
-  const items = await ItemModel.findAll({ userId: req.params.id });
+  const userId = Number(req.params.id);
+  const isOwner = req.user && req.user.id === userId;
+  const isAdmin = req.user && req.user.role === 'admin';
+  const items = await ItemModel.findAll({
+    userId,
+    status: (isOwner || isAdmin) ? undefined : 'published',
+  });
   res.json(items);
 }
 

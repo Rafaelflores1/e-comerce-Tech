@@ -22,7 +22,9 @@ const fileFilter = (req, file, cb) => {
     if (allowedTypes.includes(file.mimetype)) {
         cb(null, true); // Aceptar archivo
     } else {
-        cb(new Error('Formato de archivo no válido. Solo se admiten JPG, JPEG y PNG.'), false);
+        const error = new Error('Formato de archivo no válido. Solo se admiten JPG, JPEG y PNG.');
+        error.status = 400;
+        cb(error, false);
     }
 };
 

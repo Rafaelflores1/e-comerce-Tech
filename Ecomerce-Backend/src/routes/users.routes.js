@@ -73,7 +73,7 @@ router.get('/:id', usersController.getUser);
  *       200:
  *         description: Lista de artículos del usuario
  */
-router.get('/:id/items', asyncHandler(itemsController.getUserItems));
+router.get('/:id/items', requireAuth.optionalAuth, asyncHandler(itemsController.getUserItems));
 
 /**
  * @swagger
