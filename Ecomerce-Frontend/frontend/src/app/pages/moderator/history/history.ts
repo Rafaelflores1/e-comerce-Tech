@@ -1,4 +1,4 @@
-import { Component, inject, OnInit } from '@angular/core';
+import { Component, inject, OnInit, ChangeDetectorRef } from '@angular/core';
 import { DatePipe } from '@angular/common';
 import { ModerationService } from '../../../service/moderation.services';
 
@@ -12,6 +12,7 @@ import { ModerationService } from '../../../service/moderation.services';
 export class HistoryComponent implements OnInit {
 
   private moderationService = inject(ModerationService);
+  private cdr = inject(ChangeDetectorRef);
 
   historial: any[] = [];
   cargando: boolean = true;
@@ -36,11 +37,13 @@ export class HistoryComponent implements OnInit {
             const r = Array.isArray(rResolved) ? rResolved : [];
             this.historial = this.mapear([...a, ...r]);
             this.cargando = false;
+            this.cdr.detectChanges();
           },
           error: (err) => {
             console.error('Error al obtener historial retirado:', err);
             this.historial = this.mapear(Array.isArray(aResolved) ? aResolved : []);
             this.cargando = false;
+            this.cdr.detectChanges();
           }
         });
       },
@@ -48,6 +51,7 @@ export class HistoryComponent implements OnInit {
         console.error('Error al obtener historial:', err);
         this.cargando = false;
         this.error = 'No se pudo cargar el historial de moderación.';
+        this.cdr.detectChanges();
       }
     });
   }

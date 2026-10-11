@@ -1,4 +1,4 @@
-import { Component, inject, OnInit } from '@angular/core';
+import { Component, inject, OnInit, ChangeDetectorRef } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { ActivatedRoute } from '@angular/router';
 import { ModerationService } from '../../../service/moderation.services';
@@ -15,6 +15,7 @@ export class NotificationComponent implements OnInit {
 
   private moderationService = inject(ModerationService);
   private route = inject(ActivatedRoute);
+  private cdr = inject(ChangeDetectorRef);
 
   asunto = '';
 
@@ -52,11 +53,13 @@ export class NotificationComponent implements OnInit {
       next: () => {
         this.enviando = false;
         this.enviada = true;
+        this.cdr.detectChanges();
       },
       error: (err) => {
         this.enviando = false;
         console.error('Error al enviar notificación:', err);
         Swal.fire('Error', 'No se pudo enviar la notificación', 'error');
+        this.cdr.detectChanges();
       }
     });
   }

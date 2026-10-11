@@ -1,4 +1,4 @@
-import { Component, inject, OnInit } from '@angular/core';
+import { Component, inject, OnInit, ChangeDetectorRef } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { ModerationService } from '../../service/moderation.services';
 
@@ -12,6 +12,7 @@ import { ModerationService } from '../../service/moderation.services';
 })
 export class ModeratorHomeComponent implements OnInit {
   private moderationService = inject(ModerationService);
+  private cdr = inject(ChangeDetectorRef);
 
   reportesPendientes: number = 0;
   incidenciasAbiertas: number = 0;
@@ -29,10 +30,12 @@ export class ModeratorHomeComponent implements OnInit {
         this.reportesPendientes = data?.reports?.pending ?? 0;
         this.incidenciasAbiertas = data?.incidents?.open ?? 0;
         this.cargando = false;
+        this.cdr.detectChanges();
       },
       error: (err) => {
         console.error('Error al obtener estadísticas de moderación:', err);
         this.cargando = false;
+        this.cdr.detectChanges();
       }
     });
   }

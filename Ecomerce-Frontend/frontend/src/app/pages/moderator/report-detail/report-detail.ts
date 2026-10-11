@@ -1,4 +1,4 @@
-import { Component, inject, OnInit } from '@angular/core';
+import { Component, inject, OnInit, ChangeDetectorRef } from '@angular/core';
 import { ActivatedRoute, Router } from '@angular/router';
 import { ModerationService } from '../../../service/moderation.services';
 import Swal from 'sweetalert2';
@@ -15,6 +15,7 @@ export class ReportDetailComponent implements OnInit {
   private moderationService = inject(ModerationService);
   private route = inject(ActivatedRoute);
   private router = inject(Router);
+  private cdr = inject(ChangeDetectorRef);
 
   reporte: any = null;
   cargando: boolean = true;
@@ -64,11 +65,13 @@ export class ReportDetailComponent implements OnInit {
           resolved_at: r.resolved_at || null
         };
         this.cargando = false;
+        this.cdr.detectChanges();
       },
       error: (err) => {
         console.error('Error al obtener el reporte:', err);
         this.cargando = false;
         this.error = 'No se pudo cargar el detalle del reporte.';
+        this.cdr.detectChanges();
       }
     });
   }

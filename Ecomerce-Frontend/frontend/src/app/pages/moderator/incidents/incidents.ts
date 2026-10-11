@@ -1,4 +1,4 @@
-import { Component, inject, OnInit } from '@angular/core';
+import { Component, inject, OnInit, ChangeDetectorRef, NgZone } from '@angular/core';
 import { DatePipe } from '@angular/common';
 import { ModerationService } from '../../../service/moderation.services';
 import Swal from 'sweetalert2';
@@ -13,6 +13,8 @@ import Swal from 'sweetalert2';
 export class IncidentsComponent implements OnInit {
 
   private moderationService = inject(ModerationService);
+  private cdr = inject(ChangeDetectorRef);
+  private ngZone = inject(NgZone);
 
   incidencias: any[] = [];
   cargando: boolean = true;
@@ -29,11 +31,13 @@ export class IncidentsComponent implements OnInit {
       next: (data: any) => {
         this.incidencias = Array.isArray(data) ? data : [];
         this.cargando = false;
+        this.cdr.detectChanges();
       },
       error: (err) => {
         console.error('Error al obtener incidencias:', err);
         this.cargando = false;
         this.error = 'No se pudieron cargar las incidencias.';
+        this.cdr.detectChanges();
       }
     });
   }
@@ -55,7 +59,10 @@ export class IncidentsComponent implements OnInit {
 
     this.moderationService.resolveIncident(incidencia.id, nota || undefined).subscribe({
       next: () => {
-        this.incidencias = this.incidencias.filter(i => Number(i.id) !== Number(incidencia.id));
+        this.ngZone.run(() => {
+          this.incidencias = this.incidencias.filter(i => Number(i.id) !== Number(incidencia.id));
+          this.cdr.detectChanges();
+        });
         Swal.fire({
           toast: true,
           position: 'top-end',
