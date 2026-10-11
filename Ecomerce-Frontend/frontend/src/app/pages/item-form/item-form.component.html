@@ -160,16 +160,39 @@
   <input type="file" (change)="onFileSelected($event)" multiple accept="image/*" class="position-absolute top-0 start-0 w-100 h-100 opacity-0" style="cursor: pointer;">
 </div>
 
-          <!-- Vista previa de fotos cargadas -->
-          @if (uploadedPhotos.length > 0) {
-            <div class="row row-cols-2 row-cols-sm-4 g-3">
-              @for (photo of uploadedPhotos; track $index) {
+          <!-- Fotos existentes (solo en edición) -->
+          @if (existingPhotos.length > 0) {
+            <p class="text-muted small mb-2">Fotos actuales (pulsa la papelera para quitarlas al guardar)</p>
+            <div class="row row-cols-2 row-cols-sm-4 g-3 mb-3">
+              @for (photo of existingPhotos; track photo.id) {
                 <div class="col">
                   <div class="preview-img-card position-relative rounded-3 overflow-hidden border">
-                    <img [src]="photo" alt="Vista previa" class="preview-img">
-                    <button 
-                      type="button" 
-                      (click)="removePhoto($index)" 
+                    <img [src]="photo.url" alt="Foto actual" class="preview-img">
+                    <button
+                      type="button"
+                      (click)="removeExistingPhoto($index)"
+                      class="btn btn-danger btn-sm rounded-circle position-absolute top-0 end-0 m-2 p-0 d-flex align-items-center justify-content-center"
+                      style="width: 28px; height: 28px;"
+                    >
+                      <i class="bi bi-trash-fill fs-6"></i>
+                    </button>
+                  </div>
+                </div>
+              }
+            </div>
+          }
+
+          <!-- Vista previa de fotos nuevas -->
+          @if (newPhotos.length > 0) {
+            <p class="text-muted small mb-2">Fotos nuevas</p>
+            <div class="row row-cols-2 row-cols-sm-4 g-3">
+              @for (photo of newPhotos; track $index) {
+                <div class="col">
+                  <div class="preview-img-card position-relative rounded-3 overflow-hidden border">
+                    <img [src]="photo.url" alt="Vista previa" class="preview-img">
+                    <button
+                      type="button"
+                      (click)="removeNewPhoto($index)"
                       class="btn btn-danger btn-sm rounded-circle position-absolute top-0 end-0 m-2 p-0 d-flex align-items-center justify-content-center"
                       style="width: 28px; height: 28px;"
                     >

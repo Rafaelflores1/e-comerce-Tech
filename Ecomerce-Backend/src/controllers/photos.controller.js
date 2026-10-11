@@ -1,7 +1,6 @@
 const Photo = require('../models/photo.model');
 const db = require('../config/db');
-const fs = require('fs');
-const path = require('path');
+const { removePhotoFile } = require('../utils/photo-file.util');
 
 const uploadPhoto = async (req, res, next) => {
     try {
@@ -84,13 +83,8 @@ const deletePhoto = async (req, res, next) => {
             });
         }
 
-        // Nombre del archivo en disco (soporta datos antiguos con o sin prefijo)
-        const filename = path.basename(photo.url || '');
-        const filePath = path.join(__dirname, '../../uploads-imagen', filename);
-
-        if (fs.existsSync(filePath)) {
-            fs.unlinkSync(filePath);
-        }
+        // Borrar el archivo del disco (soporta datos antiguos con o sin prefijo)
+        removePhotoFile(photo.url);
 
         // Eliminar de la base de datos
         await Photo.delete(photoId);

@@ -37,10 +37,12 @@ async function findAll({ category_id, brand_id, min_price, max_price, item_condi
     
     const total = countResult[0].total;
 
-    // --- 2. Preparar el LIMIT y OFFSET ---
-    const limit = Number(per_page);
-    const offset = (Number(page) - 1) * limit;
-    const queryParams = [...params, limit, offset];
+    // --- 2. Preparar el LIMIT y OFFSET (si per_page es null, se devuelven todos) ---
+    const paginate = per_page !== null && per_page !== undefined && Number(per_page) > 0;
+    const limit = paginate ? Number(per_page) : total;
+    const offset = paginate ? (Number(page) - 1) * limit : 0;
+    const limitClause = paginate ? 'LIMIT ? OFFSET ?' : '';
+    const queryParams = paginate ? [...params, limit, offset] : [...params];
 
     // --- 3. Consulta principal con paginación ---
     // NOTA: Cambiamos los JOIN por LEFT JOIN para que no se pierdan productos
@@ -56,13 +58,13 @@ async function findAll({ category_id, brand_id, min_price, max_price, item_condi
         LEFT JOIN users u ON u.id = i.user_id
         ${where}
         ORDER BY i.created_at DESC
-        LIMIT ? OFFSET ?
+        ${limitClause}
     `, queryParams);
 
     return {
         results: rows,
         total: total,
-        page: Number(page),
+        page: paginate ? Number(page) : 1,
         per_page: limit
     };
 }

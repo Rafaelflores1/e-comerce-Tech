@@ -1,4 +1,6 @@
 const ItemModel = require("../models/item.model");
+const Photo = require("../models/photo.model");
+const { removePhotoFile } = require("../utils/photo-file.util");
 const pool = require("../config/db")
 
 // Público: todos los artículos publicados con filtros opcionales por query string
@@ -64,6 +66,7 @@ async function getUserItems(req, res, next) {
   const items = await ItemModel.findAll({
     userId,
     status: (isOwner || isAdmin) ? undefined : 'published',
+    per_page: null,
   });
   res.json(items);
 }
@@ -191,6 +194,47 @@ async function updateItem(req, res, next) {
     item_condition,
     status,
   });
+
+  // Gestión de fotos: si el cliente envía 'keep_photo_ids', se eliminan las que
+  // no estén en la lista; después se añaden los archivos nuevos que hayan subido.
+  const existingPhotos = await Photo.findByItemId(req.params.id);
+  let keepSet = null;
+  if (req.body.keep_photo_ids !== undefined) {
+    let keepIds = [];
+    try {
+      keepIds = JSON.parse(req.body.keep_photo_ids);
+    } catch {
+      keepIds = [];
+    }
+    if (!Array.isArray(keepIds)) keepIds = [];
+    keepSet = new Set(keepIds.map(Number));
+
+    for (const photo of existingPhotos) {
+      if (!keepSet.has(photo.id)) {
+        removePhotoFile(photo.url);
+        await Photo.delete(photo.id);
+      }
+    }
+  }
+
+  if (req.files && req.files.length > 0) {
+    const kept = keepSet
+      ? existingPhotos.filter((p) => keepSet.has(p.id)).sort((a, b) => a.sort_order - b.sort_order)
+      : existingPhotos;
+
+    // Reindexamos las conservadas para que el orden sea continuo
+    let order = 0;
+    for (const photo of kept) {
+      await pool.query('UPDATE item_photos SET sort_order = ? WHERE id = ?', [order++, photo.id]);
+    }
+    for (const file of req.files) {
+      await pool.query(
+        'INSERT INTO item_photos (item_id, url, sort_order) VALUES (?, ?, ?)',
+        [req.params.id, file.filename, order++]
+      );
+    }
+  }
+
   res.json({ message: "Artículo actualizado correctamente" });
 }
 

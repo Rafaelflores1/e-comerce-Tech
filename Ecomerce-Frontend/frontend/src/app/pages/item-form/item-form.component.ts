@@ -30,8 +30,8 @@ export class ItemFormComponent implements OnInit {
   categories: { id: number; name: string }[] = [];
   conditions: { value: string; label: string }[] = [];
   
-  uploadedPhotos: string[] = []; // Solo para previsualización visual en el HTML
-  selectedFiles: File[] = [];   // <--- NUEVO: Almacena los archivos binarios reales para enviar al backend
+  existingPhotos: { id: number; url: string }[] = []; // Fotos ya guardadas (solo edición)
+  newPhotos: { file: File; url: string }[] = [];     // Ficheros nuevos a subir + previsualización
 
   ngOnInit(): void {
     this.initForm();
@@ -103,12 +103,9 @@ export class ItemFormComponent implements OnInit {
         description: item.description,
       });
 
-      if (item.cover_photo) {
-        const photoUrl = item.cover_photo.startsWith('http') || item.cover_photo.startsWith('assets') 
-          ? item.cover_photo 
-          : 'http://localhost:3000/uploads-imagen/' + item.cover_photo;
-          
-        this.uploadedPhotos = [photoUrl];
+      const itemPhotos = (item as any).photos as { id: number; url: string }[] | undefined;
+      if (Array.isArray(itemPhotos)) {
+        this.existingPhotos = itemPhotos.map((p) => ({ id: p.id, url: p.url }));
       }
     } catch (error) {
       console.error('Error al cargar datos del anuncio:', error);
@@ -125,29 +122,31 @@ export class ItemFormComponent implements OnInit {
     return control?.hasError(errorName) && (control?.touched || control?.dirty);
   }
 
-  // Capturar archivos tanto para la previsualización como para el envío binario
+  // Capturar archivos nuevos (se enviarán como 'images')
   onFileSelected(event: any) {
-  const files = event.target.files;
-  if (files) {
-    for (let i = 0; i < files.length; i++) {
-      const file = files.item(i);
-      if (file) {
-        this.selectedFiles.push(file); // Guardamos el archivo físico
-        
-        // Creamos una previsualización local para el HTML
-        const reader = new FileReader();
-        reader.onload = (e: any) => {
-          this.uploadedPhotos.push(e.target.result);
-        };
-        reader.readAsDataURL(file);
+    const files = event.target.files;
+    if (files) {
+      for (let i = 0; i < files.length; i++) {
+        const file = files.item(i);
+        if (file) {
+          const reader = new FileReader();
+          reader.onload = (e: any) => {
+            this.newPhotos.push({ file, url: e.target.result });
+            this.cdr.detectChanges();
+          };
+          reader.readAsDataURL(file);
+        }
       }
     }
+    event.target.value = ''; // permite volver a seleccionar el mismo fichero
   }
-}
 
-  removePhoto(index: number): void {
-    this.uploadedPhotos.splice(index, 1);
-    this.selectedFiles.splice(index, 1); // Eliminamos también el archivo real asociado
+  removeExistingPhoto(index: number): void {
+    this.existingPhotos.splice(index, 1);
+  }
+
+  removeNewPhoto(index: number): void {
+    this.newPhotos.splice(index, 1);
   }
 
 async onSubmit(): Promise<void> {
@@ -187,9 +186,14 @@ async onSubmit(): Promise<void> {
     }
     formData.append('status', 'published');
 
-    // 3. Adjuntar los archivos reales para que Multer los reciba con la clave 'images'
-    this.selectedFiles.forEach((file) => {
-      formData.append('images', file);
+    // 3. En edición, indicamos qué fotos existentes se conservan (las demás se borran)
+    if (this.isEditMode) {
+      formData.append('keep_photo_ids', JSON.stringify(this.existingPhotos.map((p) => p.id)));
+    }
+
+    // 4. Adjuntar los archivos nuevos para que Multer los reciba con la clave 'images'
+    this.newPhotos.forEach((photo) => {
+      formData.append('images', photo.file);
     });
 
     try {
