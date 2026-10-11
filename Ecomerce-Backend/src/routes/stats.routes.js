@@ -45,6 +45,6 @@ const { getStats } = require('../controllers/stats.controller');
  *               recent:
  *                 published_last_30d: 25
  */
-router.get('/', requireAuth, requireRole('admin'), asyncHandler(getStats));
+router.get('/', requireAuth, requireRole('admin', 'moderator'), asyncHandler(getStats));
 
 module.exports = router;

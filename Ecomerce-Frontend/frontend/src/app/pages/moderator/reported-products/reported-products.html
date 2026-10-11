@@ -62,13 +62,20 @@
 
               <div class="bg-white p-3 rounded-3 border border-light-subtle mb-3 flex-grow-1">
                 <div class="d-flex justify-content-between text-muted small mb-1">
-                  <span>Reportado por ID: <strong>#{{ reporte.user_id || reporte.reporter_id }}</strong></span>
+                  <span>Reportado por: <strong>&#64;{{ reporte.reporter_username || 'ID #' + (reporte.user_id || reporte.reporter_id) }}</strong></span>
                   <span>{{ reporte.created_at | date: 'dd/MM/yyyy HH:mm' }}</span>
                 </div>
                 <p class="text-dark small mb-0 fst-italic">"{{ reporte.reason }}"</p>
               </div>
 
               <div class="d-flex gap-2 justify-content-between mt-auto">
+                <a
+                  [routerLink]="['/report-detail', reporte.id]"
+                  class="btn btn-sm btn-outline-primary flex-grow-1 fw-semibold"
+                >
+                  <i class="bi bi-eye me-1"></i> Ver detalle
+                </a>
+
                 <button
                   class="btn btn-sm btn-outline-secondary flex-grow-1 fw-semibold"
                   (click)="desestimarReporte(reporte.id)"

@@ -3,10 +3,16 @@
     <h1>Gestión de Incidencias</h1>
 
     <p class="subtitle">
-
         Revisa las incidencias abiertas entre compradores y vendedores.
-
     </p>
+
+    @if(error){
+        <p class="error-msg">{{error}}</p>
+    } @else if(cargando){
+        <p class="loading">Cargando incidencias...</p>
+    } @else if(incidencias && incidencias.length === 0){
+        <p class="loading">No hay incidencias pendientes de revisión.</p>
+    } @else {
 
     <table>
 
@@ -34,22 +40,22 @@
 
                 <td>{{incidencia.id}}</td>
 
-                <td>{{incidencia.comprador}}</td>
+                <td>{{incidencia.buyer_username}}</td>
 
-                <td>{{incidencia.vendedor}}</td>
+                <td>{{incidencia.seller_username}}</td>
 
-                <td>{{incidencia.asunto}}</td>
+                <td>{{incidencia.subject}}</td>
 
-                <td>{{incidencia.fecha}}</td>
+                <td>{{formatFecha(incidencia.created_at)}}</td>
 
                 <td>
 
                     <span
-                    [class.open]="incidencia.estado=='Abierta'"
-                    [class.review]="incidencia.estado=='En revisión'"
-                    [class.closed]="incidencia.estado=='Resuelta'">
+                    [class.open]="incidencia.status=='open'"
+                    [class.review]="incidencia.status=='in_review'"
+                    [class.closed]="incidencia.status=='resolved'">
 
-                        {{incidencia.estado}}
+                        {{getEstadoLabel(incidencia.status)}}
 
                     </span>
 
@@ -57,7 +63,7 @@
 
                 <td>
 
-                    @if(incidencia.estado!='Resuelta'){
+                    @if(incidencia.status!='resolved'){
 
                     <button (click)="resolver(incidencia)">
 
@@ -76,5 +82,7 @@
         </tbody>
 
     </table>
+
+    }
 
 </div>

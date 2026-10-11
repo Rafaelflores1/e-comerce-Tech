@@ -36,7 +36,23 @@ async function getStats() {
      WHERE status = 'published' AND created_at >= DATE_SUB(NOW(), INTERVAL 30 DAY)`
   );
 
-  return { users, items, reports, recent };
+  const [[incidents]] = await db.query(
+    `SELECT
+       SUM(status = 'open')      AS open,
+       SUM(status = 'in_review') AS in_review,
+       SUM(status = 'resolved')  AS resolved,
+       COUNT(*)                  AS total
+     FROM incidents`
+  );
+
+  const [[notifications]] = await db.query(
+    `SELECT
+       SUM(is_read = FALSE) AS unread,
+       COUNT(*)             AS total
+     FROM notifications`
+  );
+
+  return { users, items, reports, recent, incidents, notifications };
 }
 
 module.exports = { getStats };

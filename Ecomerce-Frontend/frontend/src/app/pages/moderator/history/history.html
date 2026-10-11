@@ -8,6 +8,12 @@
 
     </p>
 
+    @if (cargando) {
+        <p class="subtitle">Cargando historial...</p>
+    } @else if (error) {
+        <p class="subtitle">{{ error }}</p>
+    } @else {
+
     <table>
 
         <thead>
@@ -18,7 +24,7 @@
                 <th>Hora</th>
                 <th>Acción</th>
                 <th>Artículo</th>
-                <th>Usuario</th>
+                <th>Moderador</th>
                 <th>Resultado</th>
 
             </tr>
@@ -27,7 +33,7 @@
 
         <tbody>
 
-            @for(item of historial; track item){
+            @for(item of historial; track item.id){
 
             <tr>
 
@@ -61,5 +67,11 @@
         </tbody>
 
     </table>
+
+    @if (historial.length === 0) {
+        <p class="subtitle">No hay acciones de moderación registradas todavía.</p>
+    }
+
+    }
 
 </div>

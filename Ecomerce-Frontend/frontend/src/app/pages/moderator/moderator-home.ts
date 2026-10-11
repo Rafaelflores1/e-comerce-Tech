@@ -24,11 +24,10 @@ export class ModeratorHomeComponent implements OnInit {
   cargarEstadisticas(): void {
     this.cargando = true;
 
-    // Opción A: Si tu API devuelve directamente los contadores
     this.moderationService.getEstadisticas().subscribe({
-      next: (data) => {
-        this.reportesPendientes = data.reportesPendientes;
-        this.incidenciasAbiertas = data.incidenciasAbiertas;
+      next: (data: any) => {
+        this.reportesPendientes = data?.reports?.pending ?? 0;
+        this.incidenciasAbiertas = data?.incidents?.open ?? 0;
         this.cargando = false;
       },
       error: (err) => {

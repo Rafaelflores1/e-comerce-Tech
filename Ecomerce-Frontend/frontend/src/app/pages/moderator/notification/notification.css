@@ -48,6 +48,30 @@ color:#666;
 
 }
 
+.destinatario{
+
+display:inline-block;
+
+background:#EAF3FB;
+
+color:#005E9E;
+
+padding:10px 16px;
+
+border-radius:8px;
+
+margin-bottom:25px;
+
+}
+
+button[disabled]{
+
+opacity:.6;
+
+cursor:not-allowed;
+
+}
+
 .form-group{
 
 display:flex;

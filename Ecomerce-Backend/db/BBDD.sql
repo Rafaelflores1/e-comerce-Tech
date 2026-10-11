@@ -161,6 +161,42 @@ CREATE TABLE valuations (
   FOREIGN KEY (item_id)     REFERENCES items(id) ON DELETE CASCADE
 );
 
+-- ------------------------------------------------------------
+-- INCIDENTS (disputas entre comprador y vendedor)
+-- ------------------------------------------------------------
+CREATE TABLE incidents (
+  id              INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+  item_id         INT UNSIGNED NOT NULL,
+  buyer_id        INT UNSIGNED NOT NULL,
+  seller_id       INT UNSIGNED NOT NULL,
+  subject         VARCHAR(150) NOT NULL,
+  description     TEXT,
+  status          ENUM('open', 'in_review', 'resolved') NOT NULL DEFAULT 'open',
+  moderator_id    INT UNSIGNED,
+  resolution_note TEXT,
+  created_at      DATETIME DEFAULT CURRENT_TIMESTAMP,
+  resolved_at     DATETIME,
+  FOREIGN KEY (item_id)       REFERENCES items(id) ON DELETE CASCADE,
+  FOREIGN KEY (buyer_id)      REFERENCES users(id) ON DELETE CASCADE,
+  FOREIGN KEY (seller_id)     REFERENCES users(id) ON DELETE CASCADE,
+  FOREIGN KEY (moderator_id)  REFERENCES users(id) ON DELETE SET NULL
+);
+
+-- ------------------------------------------------------------
+-- NOTIFICATIONS (buzón interno de la plataforma)
+-- ------------------------------------------------------------
+CREATE TABLE notifications (
+  id           INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+  recipient_id INT UNSIGNED NOT NULL,
+  sender_id    INT UNSIGNED,
+  subject      VARCHAR(200) NOT NULL,
+  message      TEXT NOT NULL,
+  is_read      BOOLEAN NOT NULL DEFAULT FALSE,
+  created_at   DATETIME DEFAULT CURRENT_TIMESTAMP,
+  FOREIGN KEY (recipient_id) REFERENCES users(id) ON DELETE CASCADE,
+  FOREIGN KEY (sender_id)    REFERENCES users(id) ON DELETE SET NULL
+);
+
 -- ============================================================
 --  Seed: marcas
 -- ============================================================

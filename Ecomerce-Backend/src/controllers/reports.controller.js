@@ -23,6 +23,10 @@ async function listReports(req, res, next) {
       },
       seller: {
         username: row.seller_username
+      },
+      moderator: {
+        id: row.moderator_id,
+        username: row.moderator_username
       }
     }));
 

@@ -33,7 +33,7 @@ export const routes: Routes = [
 
   {path:"reported-products",component:ReportedProductsComponent, canActivate:[authGuard, moderadorGuard]},
 
-  {path:"report-detail", component:ReportDetailComponent, canActivate:[authGuard, moderadorGuard]},
+  {path:"report-detail/:id", component:ReportDetailComponent, canActivate:[authGuard, moderadorGuard]},
   
   {path:'incidents', component:IncidentsComponent, canActivate:[authGuard, moderadorGuard]},
 

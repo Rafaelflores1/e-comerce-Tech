@@ -2,11 +2,21 @@
 
     <h1>Detalle del reporte</h1>
 
+    @if (cargando) {
+        <p class="subtitle">Cargando reporte...</p>
+    } @else if (error) {
+        <p class="subtitle">{{ error }}</p>
+    } @else if (reporte) {
+
     <div class="content">
 
         <div class="image">
 
-            <img [src]="reporte.imagen">
+            @if (reporte.imagen) {
+                <img [src]="reporte.imagen" (error)="reporte.imagen = ''">
+            } @else {
+                <div class="placeholder">Sin imagen</div>
+            }
 
         </div>
 
@@ -14,9 +24,9 @@
 
             <h2>{{reporte.producto}}</h2>
 
-            <p><strong>Precio:</strong> {{reporte.precio}} €</p>
+            <p><strong>Precio:</strong> {{reporte.precio ?? 'No indicado'}} €</p>
 
-            <p><strong>Vendedor:</strong> {{reporte.vendedor}}</p>
+            <p><strong>Vendedor:</strong> @{{reporte.vendedor}}</p>
 
             <p><strong>Ubicación:</strong> {{reporte.ubicacion}}</p>
 
@@ -38,17 +48,42 @@
 
             </div>
 
-            <div class="buttons">
+            @if (reporte.status === 'pending') {
 
-                <a routerLink="/notification" class="approve">
+                <div class="buttons">
 
-                    Mantener anuncio
+                    <a (click)="resolver('resolved_active')" class="approve" style="cursor:pointer">
 
-                </a>
+                        Mantener anuncio
 
-                <a routerLink="/notification" class="delete">
+                    </a>
 
-                    Retirar anuncio
+                    <a (click)="resolver('resolved_removed')" class="delete" style="cursor:pointer">
+
+                        Retirar anuncio
+
+                    </a>
+
+                </div>
+
+            } @else {
+
+                <p class="subtitle" style="margin-top:20px">
+
+                    Reporte resuelto el {{reporte.resolved_at}}
+                    @if (reporte.moderator_username) {
+                        por @{{reporte.moderator_username}}.
+                    }
+
+                </p>
+
+            }
+
+            <div class="buttons" style="margin-top:20px">
+
+                <a (click)="notificarVendedor()" class="approve" style="cursor:pointer">
+
+                    Notificar al vendedor
 
                 </a>
 
@@ -57,5 +92,7 @@
         </div>
 
     </div>
+
+    }
 
 </div>

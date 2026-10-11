@@ -1,51 +1,78 @@
-import { Component } from '@angular/core';
+import { Component, inject, OnInit } from '@angular/core';
+import { DatePipe } from '@angular/common';
+import { ModerationService } from '../../../service/moderation.services';
 
 @Component({
   selector: 'app-history',
   standalone: true,
+  imports: [],
   templateUrl: './history.html',
   styleUrls: ['./history.css']
 })
-export class HistoryComponent {
+export class HistoryComponent implements OnInit {
 
-  historial = [
+  private moderationService = inject(ModerationService);
 
-    {
-      fecha: '18/06/2026',
-      hora: '09:35',
-      accion: 'Anuncio retirado',
-      producto: 'Samsung QLED 55"',
-      usuario: 'Juan Pérez',
-      resultado: 'Retirado'
-    },
+  historial: any[] = [];
+  cargando: boolean = true;
+  error: string | null = null;
 
-    {
-      fecha: '18/06/2026',
-      hora: '10:12',
-      accion: 'Reporte revisado',
-      producto: 'LG OLED C3',
-      usuario: 'María Gómez',
-      resultado: 'Mantenido'
-    },
+  ngOnInit(): void {
+    this.cargarHistorial();
+  }
 
-    {
-      fecha: '18/06/2026',
-      hora: '11:48',
-      accion: 'Incidencia resuelta',
-      producto: 'Sony Bravia 65"',
-      usuario: 'Carlos Ruiz',
-      resultado: 'Resuelta'
-    },
+  cargarHistorial(): void {
+    this.cargando = true;
+    this.error = null;
 
-    {
-      fecha: '19/06/2026',
-      hora: '08:20',
-      accion: 'Anuncio retirado',
-      producto: 'Philips Ambilight',
-      usuario: 'Laura Martín',
-      resultado: 'Retirado'
-    }
+    const activos = this.moderationService.getReportedProducts('resolved_active');
+    const retirados = this.moderationService.getReportedProducts('resolved_removed');
 
-  ];
+    activos.subscribe({
+      next: (aResolved: any) => {
+        retirados.subscribe({
+          next: (rResolved: any) => {
+            const a = Array.isArray(aResolved) ? aResolved : [];
+            const r = Array.isArray(rResolved) ? rResolved : [];
+            this.historial = this.mapear([...a, ...r]);
+            this.cargando = false;
+          },
+          error: (err) => {
+            console.error('Error al obtener historial retirado:', err);
+            this.historial = this.mapear(Array.isArray(aResolved) ? aResolved : []);
+            this.cargando = false;
+          }
+        });
+      },
+      error: (err) => {
+        console.error('Error al obtener historial:', err);
+        this.cargando = false;
+        this.error = 'No se pudo cargar el historial de moderación.';
+      }
+    });
+  }
 
+  private mapear(reportes: any[]): any[] {
+    const dp = new DatePipe('es-ES');
+    return reportes.map(r => {
+      const fecha = new Date(r.resolved_at || r.created_at);
+      const retirado = r.status === 'resolved_removed';
+      return {
+        id: r.id,
+        fecha: dp.transform(fecha, 'dd/MM/yyyy') || '',
+        hora: dp.transform(fecha, 'HH:mm') || '',
+        accion: retirado ? 'Anuncio retirado' : 'Reporte revisado',
+        producto: r.item?.title || r.item_title || `Artículo #${r.item_id}`,
+        usuario: r.moderator?.username || r.moderator_username || 'Moderador',
+        resultado: retirado ? 'Retirado' : 'Mantenido'
+      };
+    }).sort((a, b) => new Date(b.fecha.split('/').reverse().join('-') + 'T' + b.hora).getTime()
+                     - new Date(a.fecha.split('/').reverse().join('-') + 'T' + a.hora).getTime());
+  }
+
+  getResultClass(resultado: string): string {
+    if (resultado === 'Mantenido') return 'green';
+    if (resultado === 'Retirado') return 'red';
+    return 'blue';
+  }
 }

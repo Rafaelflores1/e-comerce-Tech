@@ -28,12 +28,18 @@ async function findAll({ status } = {}) {
 async function findById(id) {
   const [rows] = await pool.query(
     `SELECT r.id, r.reason, r.status, r.moderator_note, r.created_at, r.resolved_at,
-            r.item_id, i.title AS item_title, i.status AS item_status,
+            r.item_id, i.title AS item_title, i.status AS item_status, i.price AS item_price,
+            i.item_condition AS item_condition, i.location AS item_location,
+            i.description AS item_description,
+            (SELECT url FROM item_photos WHERE item_id = i.id ORDER BY sort_order ASC LIMIT 1) AS item_image_url,
             r.reporter_id, u.username AS reporter_username,
-            r.moderator_id, m.username AS moderator_username
+            r.moderator_id, m.username AS moderator_username,
+            (SELECT user_id FROM items WHERE id = r.item_id) AS seller_id,
+            s.username AS seller_username
      FROM reports r
      JOIN items i ON i.id = r.item_id
      JOIN users u ON u.id = r.reporter_id
+     LEFT JOIN users s ON s.id = i.user_id
      LEFT JOIN users m ON m.id = r.moderator_id
      WHERE r.id = ?`,
     [id]

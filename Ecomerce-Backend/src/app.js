@@ -52,6 +52,8 @@ app.use('/api/messages',   require('./routes/messages.routes'));
 app.use('/api/brands',        require('./routes/brands.routes'));
 // app.use('/api/conversations', require('./routes/conversations.routes'));
 app.use('/api/reports',       require('./routes/reports.routes'));
+app.use('/api/incidents',     require('./routes/incidents.routes'));
+app.use('/api/notifications', require('./routes/notifications.routes'));
 app.use('/api/admin/stats',   require('./routes/stats.routes'));
 // app.use('/api/valuations',    require('./routes/valuations.routes'));
 

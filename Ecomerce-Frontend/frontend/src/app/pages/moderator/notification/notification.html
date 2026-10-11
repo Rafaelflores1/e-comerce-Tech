@@ -10,6 +10,12 @@
 
         </p>
 
+        @if(destinatarioNombre){
+            <p class="destinatario">
+                <strong>Destinatario:</strong> @{{destinatarioNombre}}
+            </p>
+        }
+
         @if(!enviada){
 
         <div class="form-group">
@@ -34,9 +40,9 @@
 
         </div>
 
-        <button (click)="enviar()">
+        <button (click)="enviar()" [disabled]="enviando">
 
-            Enviar notificación
+            {{ enviando ? 'Enviando...' : 'Enviar notificación' }}
 
         </button>
 
