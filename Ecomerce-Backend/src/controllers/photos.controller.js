@@ -36,7 +36,8 @@ const uploadPhoto = async (req, res, next) => {
             });
         }
 
-        const photoUrl = `/uploads-imagen/${req.file.filename}`;
+        // Formato unificado: guardamos solo el nombre del archivo en disco
+        const photoUrl = req.file.filename;
         
         // Guardamos usando el modelo (que ya inserta en la columna 'url')
         const photoId = await Photo.create(itemId, photoUrl);
@@ -83,9 +84,8 @@ const deletePhoto = async (req, res, next) => {
             });
         }
 
-        // Tratar de obtener el nombre del archivo para borrarlo del disco duro
-        // Soportamos tanto si guardó la ruta con '/uploads-imagen/' como si no
-        const filename = photo.url ? photo.url.replace('/uploads-imagen/', '') : photo.photo_url.replace('/uploads-imagen/', '');
+        // Nombre del archivo en disco (soporta datos antiguos con o sin prefijo)
+        const filename = path.basename(photo.url || '');
         const filePath = path.join(__dirname, '../../uploads-imagen', filename);
 
         if (fs.existsSync(filePath)) {
