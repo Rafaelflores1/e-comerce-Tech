@@ -6,6 +6,7 @@ import { AuthService } from '../../service/auth.service';
 import { IItem } from '../../interface/iitem.interface';
 import Swal from 'sweetalert2';
 import { MessageServiceServices } from '../../service/message-service.services';
+import { ModerationService } from '../../service/moderation.services';
 import type * as Leaflet from 'leaflet';
 
 @Component({
@@ -23,6 +24,7 @@ export class ItemDetailComponent implements OnInit, OnDestroy {
   private cdr = inject(ChangeDetectorRef);
   item = signal<IItem | null>(null);
   private messageService = inject(MessageServiceServices)
+  private moderationService = inject(ModerationService);
 
   private detailMap?: Leaflet.Map;
   
@@ -172,12 +174,20 @@ if (text) {
   }
 }
 
-  // Simular reporte de anuncio
+  // Reportar el anuncio (envío real al equipo de moderación)
   async onReport(): Promise<void> {
     if (!this.authService.isLoggedIn()) {
       Swal.fire('Inicia sesión', 'Debes iniciar sesión para reportar un artículo.', 'info');
       return;
     }
+
+    if (this.isOwner()) {
+      Swal.fire('Aviso', 'No puedes reportar tu propio artículo.', 'warning');
+      return;
+    }
+
+    const item = this.item();
+    if (!item) return;
 
     const { value: reason } = await Swal.fire({
       title: 'Reportar Anuncio',
@@ -197,22 +207,85 @@ if (text) {
       cancelButtonColor: '#6c757d'
     });
 
-    if (reason) {
-      if (this.item()) {
-  // 1. Para modificar un objeto dentro de un Signal, usamos .update() de forma inmutable
-  this.item.update(current => current ? { ...current, status: 'under_review' } : null);
-  
-  // 2. Para leer la ID y pasársela al servicio, invocamos al Signal con paréntesis ()
-  await this.itemService.update(this.item()!.id, { status: 'under_review' });
-}
+    if (!reason) return;
 
-      Swal.fire({
-        title: 'Reportado con éxito',
-        text: 'El anuncio ha sido enviado al equipo de moderación para su revisión.',
-        icon: 'warning',
-        confirmButtonColor: '#dc3545'
-      });
+    this.moderationService.reportItem(item.id, reason).subscribe({
+      next: () => {
+        this.item.update(current => current ? { ...current, status: 'under_review' } : null);
+        Swal.fire({
+          title: 'Reportado con éxito',
+          text: 'El anuncio ha sido enviado al equipo de moderación para su revisión.',
+          icon: 'warning',
+          confirmButtonColor: '#dc3545'
+        });
+      },
+      error: (err) => {
+        console.error('Error al reportar el anuncio:', err);
+        const msg = err?.error?.error || 'No se pudo enviar el reporte, inténtalo de nuevo.';
+        Swal.fire('Error', msg, 'error');
+      }
+    });
+  }
+
+  // Abrir una incidencia entre comprador y vendedor (gestión de moderación)
+  async onIncident(): Promise<void> {
+    if (!this.authService.isLoggedIn()) {
+      Swal.fire('Inicia sesión', 'Debes iniciar sesión para abrir una incidencia.', 'info');
+      return;
     }
+
+    if (this.isOwner()) {
+      Swal.fire('Aviso', 'No puedes abrir una incidencia sobre tu propio artículo.', 'warning');
+      return;
+    }
+
+    const item = this.item();
+    if (!item) return;
+
+    const { value: form } = await Swal.fire({
+      title: 'Abrir Incidencia',
+      html: `
+        <input id="swal-subject" class="swal2-input" placeholder="Asunto (p. ej. no recibí el artículo)" maxlength="150">
+        <textarea id="swal-description" class="swal2-textarea" placeholder="Describe el problema en detalle (opcional)"></textarea>
+      `,
+      focusConfirm: false,
+      showCancelButton: true,
+      confirmButtonText: 'Enviar Incidencia',
+      cancelButtonText: 'Cancelar',
+      confirmButtonColor: '#0B7A3E',
+      cancelButtonColor: '#6c757d',
+      preConfirm: () => {
+        const subject = (document.getElementById('swal-subject') as HTMLInputElement)?.value?.trim();
+        if (!subject) {
+          Swal.showValidationMessage('El asunto es obligatorio');
+          return false;
+        }
+        if (subject.length > 150) {
+          Swal.showValidationMessage('El asunto no puede superar los 150 caracteres');
+          return false;
+        }
+        const description = (document.getElementById('swal-description') as HTMLTextAreaElement)?.value?.trim();
+        return { subject, description: description || undefined };
+      }
+    });
+
+    if (!form) return;
+
+    this.moderationService.createIncident(item.id, form.subject, form.description).subscribe({
+      next: () => {
+        Swal.fire({
+          title: 'Incidencia enviada',
+          text: 'El equipo de moderación revisará tu incidencia.',
+          icon: 'success',
+          confirmButtonColor: '#0B7A3E'
+        });
+      },
+      error: (err) => {
+        console.error('Error al abrir incidencia:', err);
+        const msg = err?.error?.error || 'No se pudo enviar la incidencia, inténtalo de nuevo.';
+        Swal.fire('Error', msg, 'error');
+      }
+    });
   }
 
   // Helpers para traducciones de estados

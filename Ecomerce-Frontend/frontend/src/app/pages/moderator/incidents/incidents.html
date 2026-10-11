@@ -21,6 +21,7 @@
             <tr>
 
                 <th>ID</th>
+                <th>Producto</th>
                 <th>Comprador</th>
                 <th>Vendedor</th>
                 <th>Asunto</th>
@@ -39,6 +40,8 @@
             <tr>
 
                 <td>{{incidencia.id}}</td>
+
+                <td>{{incidencia.item_title || ('Artículo #' + incidencia.item_id)}}</td>
 
                 <td>{{incidencia.buyer_username}}</td>
 

@@ -51,6 +51,13 @@ export class ModerationService {
     return this.getReportedProducts(status);
   }
 
+  // Reportar un artículo desde la ficha del producto (cualquier usuario autenticado)
+  reportItem(item_id: number, reason: string): Observable<any> {
+    return this.http.post<any>(`${this.apiUrl}/reports`, { item_id, reason }, {
+      headers: this.getHeaders()
+    });
+  }
+
   // Resolver reporte (Desestimar o Borrar Anuncio)
   resolveReport(id: number, resolution: 'resolved_active' | 'resolved_removed'): Observable<any> {
     return this.http.patch<any>(
