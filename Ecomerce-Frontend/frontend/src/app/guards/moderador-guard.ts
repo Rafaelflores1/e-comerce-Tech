@@ -5,7 +5,8 @@ import { AuthService } from '../service/auth.service';
 export const moderadorGuard: CanActivateFn = (route, state) => {
   const authService = inject(AuthService);
   const router = inject(Router);
-  if (authService.getRole() === 'moderator') {
+  const role = authService.getRole();
+  if (role === 'moderator' || role === 'admin') {
     return true;
   } else {
     router.navigate(['/home']);
