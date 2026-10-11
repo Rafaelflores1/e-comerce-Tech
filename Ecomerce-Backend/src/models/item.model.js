@@ -1,6 +1,6 @@
 const pool = require('../config/db');
 
-async function findAll({ category_id, brand_id, min_price, max_price, item_condition, status, search, userId, page = 1, per_page = 6 } = {}) {
+async function findAll({ category_id, brand_id, min_price, max_price, item_condition, status, search, location, userId, page = 1, per_page = 6 } = {}) {
     const conditions = [];
     const params = [];
 
@@ -22,6 +22,7 @@ async function findAll({ category_id, brand_id, min_price, max_price, item_condi
     if (max_price)   { conditions.push('i.price <= ?'); params.push(max_price); }
     if (item_condition) { conditions.push('i.item_condition = ?'); params.push(item_condition); }
     if (search)      { conditions.push('i.title LIKE ?'); params.push(`%${search}%`); }
+    if (location)    { conditions.push('i.location LIKE ?'); params.push(`%${location}%`); }
 
     let where = conditions.length ? `WHERE ${conditions.join(' AND ')}` : '';
 
@@ -47,7 +48,7 @@ async function findAll({ category_id, brand_id, min_price, max_price, item_condi
     // --- 3. Consulta principal con paginación ---
     // NOTA: Cambiamos los JOIN por LEFT JOIN para que no se pierdan productos
     const [rows] = await pool.query(`
-        SELECT i.id, i.title, i.model, i.price, i.item_condition, i.status, i.created_at,
+        SELECT i.id, i.title, i.model, i.price, i.item_condition, i.status, i.location, i.created_at,
                c.id AS category_id, c.name AS category_name,
                b.id AS brand_id, b.name AS brand_name,
                u.id AS user_id, u.username,
@@ -71,7 +72,7 @@ async function findAll({ category_id, brand_id, min_price, max_price, item_condi
 
 async function findById(id) {
     const [rows] = await pool.query(`
-        SELECT i.id, i.title, i.model, i.description, i.specs, i.price, i.item_condition, i.status, i.created_at, i.updated_at,
+        SELECT i.id, i.title, i.model, i.description, i.specs, i.price, i.item_condition, i.status, i.location, i.created_at, i.updated_at,
                i.category_id, c.name AS category_name,
                i.brand_id, b.name AS brand_name,
                i.user_id, u.username, u.avatar_url
@@ -93,10 +94,10 @@ async function findById(id) {
     return { ...rows[0], photos };
 }
 
-async function create({ user_id, category_id, brand_id, title, model, description, specs, price, item_condition, status }) {
+async function create({ user_id, category_id, brand_id, title, model, description, specs, price, item_condition, status, location }) {
   const [result] = await pool.query(
-    `INSERT INTO items (user_id, category_id, brand_id, title, model, description, specs, price, item_condition, status)
-     VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+    `INSERT INTO items (user_id, category_id, brand_id, title, model, description, specs, price, item_condition, status, location)
+     VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
     [
       user_id, 
       category_id, 
@@ -107,20 +108,21 @@ async function create({ user_id, category_id, brand_id, title, model, descriptio
       specs ? JSON.stringify(specs) : null, 
       price, 
       item_condition, 
-      status || 'published'
+      status || 'published',
+      location || null
     ]
   );
   return result.insertId;
 }
 
-async function update(id, { category_id, brand_id, title, model, description, specs, price, item_condition, status }) {
+async function update(id, { category_id, brand_id, title, model, description, specs, price, item_condition, status, location }) {
   const [result] = await pool.query(
     `UPDATE items
      SET category_id = ?, brand_id = ?, title = ?, model = ?, description = ?, specs = ?,
-         price = ?, item_condition = ?, status = ?
+         price = ?, item_condition = ?, status = ?, location = ?
      WHERE id = ?`,
     [category_id, brand_id || null, title, model || null, description || null,
-     specs ? JSON.stringify(specs) : null, price, item_condition, status, id]
+     specs ? JSON.stringify(specs) : null, price, item_condition, status, location || null, id]
   );
   return result.affectedRows;
 }

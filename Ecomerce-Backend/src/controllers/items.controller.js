@@ -15,6 +15,7 @@ async function getItems(req, res, next) {
       item_condition,
       status,
       search,
+      location,
       page,
       per_page,
     } = req.query;
@@ -31,6 +32,7 @@ async function getItems(req, res, next) {
       item_condition,
       status,
       search,
+      location,
       page: pageNum,
       per_page: perPageNum,
     });
@@ -85,6 +87,7 @@ async function createItem(req, res, next) {
       specs,
       item_condition,
       status,
+      location,
     } = req.body;
 
     if (!rawCategoryId || !title || !rawPrice || !item_condition) {
@@ -123,6 +126,7 @@ async function createItem(req, res, next) {
       price,
       item_condition,
       status: status || 'published',
+      location,
     });
 
     // 5. Si Multer procesó archivos, guárdalos en la tabla item_photos
@@ -163,6 +167,7 @@ async function updateItem(req, res, next) {
     price,
     item_condition,
     status,
+    location,
   } = req.body;
 
   if (!category_id || !title || !price || !item_condition) {
@@ -193,6 +198,7 @@ async function updateItem(req, res, next) {
     price,
     item_condition,
     status,
+    location,
   });
 
   // Gestión de fotos: si el cliente envía 'keep_photo_ids', se eliminan las que

@@ -27,6 +27,7 @@ export class HomeComponent implements OnInit {
   
   selectedCategory : number | null = null; 
   selectedCondition:string = ''; // '' 
+  locationFilter: string = '';
   minPrice: number | null = null;
   maxPrice: number | null = null;
 
@@ -73,6 +74,7 @@ async loadItems(page: number = 1) {
     // Solo añadimos los filtros si tienen valor
     if (this.selectedCategory) filters.category_id = this.selectedCategory;
     if (this.selectedCondition) filters.item_condition = this.selectedCondition;
+    if (this.locationFilter) filters.location = this.locationFilter;
     if (this.minPrice !== null) filters.min_price = this.minPrice;
     if (this.maxPrice !== null) filters.max_price = this.maxPrice;
 
@@ -99,6 +101,7 @@ async loadItems(page: number = 1) {
     this.searchQuery = '';
     this.selectedCategory = null;
     this.selectedCondition = '';
+    this.locationFilter = '';
     this.minPrice = null;
     this.maxPrice = null;
     this.loadItems(1);

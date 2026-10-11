@@ -63,6 +63,11 @@
         </div>
 
         <div class="mb-3">
+          <label class="form-label small text-muted">LOCALIZACIÓN</label>
+          <input type="text" [(ngModel)]="locationFilter" name="location" class="form-control rounded-3" placeholder="Ej. Madrid">
+        </div>
+
+        <div class="mb-3">
           <label class="form-label small text-muted">RANGO DE PRECIO (€)</label>
           <div class="d-flex gap-2">
             <input type="number" [(ngModel)]="minPrice" placeholder="Mín" class="form-control rounded-3">
