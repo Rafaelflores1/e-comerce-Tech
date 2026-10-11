@@ -3,7 +3,7 @@ function errorMiddleware(err, req, res, next) {
   const message = err.message || 'Error interno del servidor';
 
   if (process.env.NODE_ENV !== 'production') {
-    console.error(err);
+    console.error(`[${req.method}] ${req.originalUrl} ->`, err);
   }
 
   res.status(status).json({ error: message });

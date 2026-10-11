@@ -29,17 +29,17 @@ export const routes: Routes = [
     {path:"dashboard", component:UserDashboardComponent, canActivate:[authGuard]},
     {path:"admin-dashboard", component:AdminDashboardComponent, canActivate:[adminGuard]},
     {path:"mod-dashboard", component:ModeratorHomeComponent, canActivate:[moderadorGuard]},
-  {path:"moderator",component:ModeratorHomeComponent},
+  {path:"moderator",component:ModeratorHomeComponent, canActivate:[authGuard, moderadorGuard]},
 
-  {path:"reported-products",component:ReportedProductsComponent},
+  {path:"reported-products",component:ReportedProductsComponent, canActivate:[authGuard, moderadorGuard]},
 
-  {path:"report-detail", component:ReportDetailComponent},
+  {path:"report-detail", component:ReportDetailComponent, canActivate:[authGuard, moderadorGuard]},
   
-  {path:'incidents', component:IncidentsComponent},
+  {path:'incidents', component:IncidentsComponent, canActivate:[authGuard, moderadorGuard]},
 
-  {path:"history", component:HistoryComponent},
+  {path:"history", component:HistoryComponent, canActivate:[authGuard, moderadorGuard]},
 
-  {path:'notification', component:NotificationComponent},
+  {path:'notification', component:NotificationComponent, canActivate:[authGuard, moderadorGuard]},
 ];
 
 

@@ -3,6 +3,7 @@ const itemsController = require('../controllers/items.controller');
 const usersController = require('../controllers/users.controller');
 const requireAuth = require('../middlewares/auth.middleware');
 const requireRole = require('../middlewares/role.middleware');
+const asyncHandler = require('../middlewares/async.middleware');
 
 /**
  * @swagger
@@ -72,7 +73,7 @@ router.get('/:id', usersController.getUser);
  *       200:
  *         description: Lista de artículos del usuario
  */
-router.get('/:id/items', itemsController.getUserItems);
+router.get('/:id/items', asyncHandler(itemsController.getUserItems));
 
 /**
  * @swagger

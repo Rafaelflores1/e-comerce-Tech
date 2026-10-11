@@ -1,5 +1,6 @@
 const router = require('express').Router();
 const requireAuth = require('../middlewares/auth.middleware');
+const asyncHandler = require('../middlewares/async.middleware');
 const itemsController = require('../controllers/items.controller');
 const upload = require('../middlewares/upload.middleware')
 
@@ -61,7 +62,7 @@ router.get('/', itemsController.getItems);
  *       404:
  *         description: Artículo no encontrado
  */
-router.get('/:id', itemsController.getItem);
+router.get('/:id', asyncHandler(itemsController.getItem));
 
 /**
  * @swagger
@@ -121,7 +122,7 @@ router.post('/', requireAuth, upload.array('images', 5), itemsController.createI
  *       404:
  *         description: Artículo no encontrado
  */
-router.put('/:id', requireAuth, upload.array('images', 5), itemsController.updateItem);
+router.put('/:id', requireAuth, upload.array('images', 5), asyncHandler(itemsController.updateItem));
 /**
  * @swagger
  * /api/items/{id}:
@@ -143,7 +144,7 @@ router.put('/:id', requireAuth, upload.array('images', 5), itemsController.updat
  *       404:
  *         description: Artículo no encontrado
  */
-router.delete('/:id', requireAuth, itemsController.deleteItem);
+router.delete('/:id', requireAuth, asyncHandler(itemsController.deleteItem));
 
 /**
  * @swagger
@@ -168,6 +169,6 @@ router.delete('/:id', requireAuth, itemsController.deleteItem);
  *       404:
  *         description: Artículo no encontrado
  */
-router.patch('/:id/sell', requireAuth, itemsController.sellItem);
+router.patch('/:id/sell', requireAuth, asyncHandler(itemsController.sellItem));
 
 module.exports = router;

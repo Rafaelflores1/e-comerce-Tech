@@ -1,6 +1,7 @@
 const router = require('express').Router();
 const requireAuth = require('../middlewares/auth.middleware');
 const requireRole = require('../middlewares/role.middleware');
+const asyncHandler = require('../middlewares/async.middleware');
 const { getStats } = require('../controllers/stats.controller');
 
 /**
@@ -44,6 +45,6 @@ const { getStats } = require('../controllers/stats.controller');
  *               recent:
  *                 published_last_30d: 25
  */
-router.get('/', requireAuth, requireRole('admin'), getStats);
+router.get('/', requireAuth, requireRole('admin'), asyncHandler(getStats));
 
 module.exports = router;

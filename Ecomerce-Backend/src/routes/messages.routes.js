@@ -1,5 +1,6 @@
 const router = require('express').Router();
 const requireAuth = require('../middlewares/auth.middleware');
+const asyncHandler = require('../middlewares/async.middleware');
 const ctrl = require('../controllers/messages.controller');
 
 /**
@@ -21,7 +22,7 @@ const ctrl = require('../controllers/messages.controller');
  *       200:
  *         description: Lista de conversaciones con último mensaje y mensajes no leídos
  */
-router.get('/conversations', requireAuth, ctrl.getConversations);
+router.get('/conversations', requireAuth, asyncHandler(ctrl.getConversations));
 
 /**
  * @swagger
@@ -35,7 +36,7 @@ router.get('/conversations', requireAuth, ctrl.getConversations);
  *       200:
  *         description: Lista de mensajes recibidos
  */
-router.get('/inbox', requireAuth, ctrl.getInbox);
+router.get('/inbox', requireAuth, asyncHandler(ctrl.getInbox));
 
 /**
  * @swagger
@@ -60,7 +61,7 @@ router.get('/inbox', requireAuth, ctrl.getInbox);
  *       200:
  *         description: Lista de mensajes del chat
  */
-router.get('/chat/:itemId/:userId', requireAuth, ctrl.getChatHistory);
+router.get('/chat/:itemId/:userId', requireAuth, asyncHandler(ctrl.getChatHistory));
 
 /**
  * @swagger
@@ -92,7 +93,7 @@ router.get('/chat/:itemId/:userId', requireAuth, ctrl.getChatHistory);
  *       404:
  *         description: Artículo no encontrado
  */
-router.post('/', requireAuth, ctrl.sendMessage);
+router.post('/', requireAuth, asyncHandler(ctrl.sendMessage));
 
 /**
  * @swagger
@@ -114,6 +115,6 @@ router.post('/', requireAuth, ctrl.sendMessage);
  *       404:
  *         description: Mensaje no encontrado o sin permisos
  */
-router.patch('/:id/read', requireAuth, ctrl.markAsRead);
+router.patch('/:id/read', requireAuth, asyncHandler(ctrl.markAsRead));
 
 module.exports = router;

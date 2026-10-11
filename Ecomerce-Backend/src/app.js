@@ -27,6 +27,8 @@ app.use('/api/reports',       require('./routes/reports.routes'));
 app.use('/api/admin/stats',   require('./routes/stats.routes'));
 // app.use('/api/valuations',    require('./routes/valuations.routes'));
 
+app.use((req, res) => res.status(404).json({ error: 'Ruta no encontrada' }));
+
 app.use(errorMiddleware);
 
 module.exports = app;

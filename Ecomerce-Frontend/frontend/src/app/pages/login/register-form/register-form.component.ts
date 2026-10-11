@@ -1,4 +1,4 @@
-import { Component, inject, isDevMode } from '@angular/core';
+import { Component, inject } from '@angular/core';
 import { FormControl, FormGroup, Validators, ReactiveFormsModule } from '@angular/forms';
 import { Router } from '@angular/router';
 import { IUserServices } from '../../../service/iuser.services';
@@ -43,24 +43,7 @@ export class RegisterFormComponent {
       try {
         const { confirmPassword, ...formData } = this.registerForm.value;
 
-        // Intentar registrar en el backend.
-        let createdUser;
-        try {
-          createdUser = await this.userServices.create(formData);
-        } catch (backendError) {
-          const isProduction = !isDevMode() && window.location.hostname !== 'localhost' && window.location.hostname !== '127.0.0.1';
-          if (isProduction) {
-            throw backendError;
-          }
-          
-          createdUser = {
-            id: Date.now(),
-            username: formData.username,
-            apellido: formData.apellido,
-            email: formData.email,
-            role: 'user'
-          };
-        }
+        const createdUser = await this.userServices.create(formData);
 
         this.authService.setCurrentUser(createdUser);
 

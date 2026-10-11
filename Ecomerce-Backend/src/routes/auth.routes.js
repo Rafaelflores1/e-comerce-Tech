@@ -1,5 +1,6 @@
 const router = require('express').Router();
 const requireAuth = require('../middlewares/auth.middleware');
+const asyncHandler = require('../middlewares/async.middleware');
 const authController = require('../controllers/auth.controller');
 
 /**
@@ -40,7 +41,7 @@ const authController = require('../controllers/auth.controller');
  *       409:
  *         description: Username o email ya en uso
  */
-router.post('/register', authController.register);
+router.post('/register', asyncHandler(authController.register));
 
 /**
  * @swagger
@@ -77,7 +78,7 @@ router.post('/register', authController.register);
  *       403:
  *         description: Cuenta suspendida
  */
-router.post('/login', authController.login);
+router.post('/login', asyncHandler(authController.login));
 
 /**
  * @swagger
@@ -93,6 +94,6 @@ router.post('/login', authController.login);
  *       401:
  *         description: Token no proporcionado o inválido
  */
-router.get('/me', requireAuth, authController.me);
+router.get('/me', requireAuth, asyncHandler(authController.me));
 
 module.exports = router;
