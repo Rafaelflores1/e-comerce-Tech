@@ -2,6 +2,21 @@ require('dotenv').config();
 const app = require('./src/app');
 const pool = require('./src/config/db');
 
+function validateJwtSecret() {
+  const secret = process.env.JWT_SECRET;
+  if (!secret || secret === 'change_this_secret' || secret.includes(' ')) {
+    console.error('FATAL: JWT_SECRET no configurado. Genera uno con: openssl rand -hex 64');
+    process.exit(1);
+  }
+  const weak = process.env.NODE_ENV === 'production' && secret.length < 32;
+  if (weak) {
+    console.error('FATAL: JWT_SECRET demasiado corto (mínimo 32 caracteres en producción)');
+    process.exit(1);
+  }
+}
+
+validateJwtSecret();
+
 const PORT = process.env.PORT || 3000;
 
 const server = app.listen(PORT, () => {
