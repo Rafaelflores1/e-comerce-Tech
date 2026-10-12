@@ -1,0 +1,52 @@
+﻿version: '3.8'
+
+services:
+  db:
+    image: mysql:8.0
+    restart: unless-stopped
+    environment:
+      MYSQL_ROOT_PASSWORD: rootpass
+      MYSQL_DATABASE: proyecto_final_unir
+      MYSQL_USER: appuser
+      MYSQL_PASSWORD: apppass
+    volumes:
+      - db_data:/var/lib/mysql
+      - ./Ecomerce-Backend/db/BBDD.sql:/docker-entrypoint-initdb.d/init.sql
+    ports:
+      - "3306:3306"
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "localhost"]
+      timeout: 20s
+      retries: 10
+
+  backend:
+    build: ./Ecomerce-Backend
+    restart: unless-stopped
+    environment:
+      DB_HOST: db
+      DB_PORT: 3306
+      DB_NAME: proyecto_final_unir
+      DB_USER: appuser
+      DB_PASS: apppass
+      JWT_SECRET: changeme-change-this-to-a-long-random-secret-at-least-32-chars
+      PORT: 3000
+      NODE_ENV: development
+      FRONTEND_URL: http://localhost:4200
+    ports:
+      - "3000:3000"
+    depends_on:
+      db:
+        condition: service_healthy
+    volumes:
+      - ./Ecomerce-Backend/uploads-imagen:/app/uploads-imagen
+
+  frontend:
+    build: ./Ecomerce-Frontend/frontend
+    restart: unless-stopped
+    ports:
+      - "8080:80"
+    depends_on:
+      - backend
+
+volumes:
+  db_data:
