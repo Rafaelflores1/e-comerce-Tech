@@ -88,7 +88,7 @@ https://tfm-unir-api.onrender.com/api/docs         → Swagger
 ## 3. Frontend en Cloudflare Pages
 
 1. Entra en https://dash.cloudflare.com → **Workers & Pages → Create application**.
-2. Abajo del todo pulsa **Get started** / **Continue to Pages** → **Import an existing Git repository** → **GitHub** y selecciona el mismo repo.
+2. Entre las opciones elige **From Git repository** (en algunas versiones aparece como *Import an existing Git repository*) → **GitHub** y selecciona el mismo repo.
 3. Configura el build:
 
 | Campo | Valor |
