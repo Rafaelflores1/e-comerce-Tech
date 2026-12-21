@@ -1,9 +1,9 @@
 [build]
-  command = "npm run build -- --configuration production"
+  command = "npm ci && npm run build:cloud"
   publish = "dist/TFM_UNIR/browser"
 
 [build.environment]
-  NODE_VERSION = "20.19.0"
+  NODE_VERSION = "22.14.0"
 
 [[redirects]]
   from = "/*"

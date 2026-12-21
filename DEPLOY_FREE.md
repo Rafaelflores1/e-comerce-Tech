@@ -125,9 +125,20 @@ https://tfm-unir-api.onrender.com/api/docs         → Swagger
 | `NODE_VERSION` | `22.14.0` |
 
 5. Pulsa **Deploy site**.
-6. Comprueba que en `render.yaml` (ya actualizado) `FRONTEND_URL` es `https://tfm-unir-demo-netlify.netlify.app`. En Render ve a tu Blueprint y pulsa **Sync**, o edita la variable a mano y guarda.
+6. Copia la URL real que muestra Netlify en **Site overview → Site details**. Si el nombre estaba ocupado, Netlify añade un sufijo (p. ej. `tfm-unir-demo-netlify-abc123.netlify.app`).
+7. Pon esa misma URL en `FRONTEND_URL` en Render (**tfm-unir-api → Environment**) y guarda.
 
 > Nota: Cloudflare redirige los proyectos Git nuevos a *Workers Builds*, que no encaja con este Angular estático. Por eso usamos Netlify.
+
+### Si te sale `Site not found`
+
+Casi siempre es porque la URL no es exactamente la que esperabas:
+
+1. Entra en https://app.netlify.com y pulsa tu sitio.
+2. En **Site overview** copia la URL bajo **Production** (o en **Site configuration → Change site name**).
+3. Abre esa URL copiada, no la del ejemplo.
+4. Si quieres el nombre limpio `tfm-unir-demo-netlify`, ve a **Site configuration → Change site name** y ponlo si está libre; si no, usa el que tenga sufijo.
+5. Actualiza `FRONTEND_URL` en Render con la URL final y espera a que vuelva a estar **Live**.
 
 ---
 
