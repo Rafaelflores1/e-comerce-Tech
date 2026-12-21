@@ -112,10 +112,12 @@ https://tfm-unir-api.onrender.com/api/docs         → Swagger
 | Campo | Valor |
 |---|---|
 | Branch to deploy | `master` |
-| Base directory | `Ecomerce-Frontend/frontend` |
+| Base directory | **déjalo vacío** (ya viene en `netlify.toml` de la raíz) |
 | Build command | `npm ci && npm run build:cloud` |
 | Publish directory | `dist/TFM_UNIR/browser` |
 | Site name | `tfm-unir-demo-netlify` → `https://tfm-unir-demo-netlify.netlify.app` |
+
+> Si ya habías puesto un Base directory y te sale `base directory does not exist`, bórralo. El repo tiene `netlify.toml` en la raíz con `base = "Ecomerce-Frontend/frontend"`. Poner una ruta absoluta como `/opt/build` rompe el build.
 
 4. En **Advanced → Environment variables** añade:
 
