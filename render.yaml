@@ -1,6 +1,6 @@
 # Despliegue gratuito del backend en Render.
 # Antes de aplicar este Blueprint crea el cluster TiDB Cloud Starter.
-# Sustituye TU_USUARIO/TU_REPO por tu repositorio de GitHub.
+# FRONTEND_URL debe coincidir con la URL pública de Netlify.
 services:
   - type: web
     name: tfm-unir-api
@@ -32,4 +32,4 @@ services:
       - key: JWT_EXPIRES_IN
         value: 7d
       - key: FRONTEND_URL
-        sync: false
+        value: https://tfm-unir-demo-netlify.netlify.app

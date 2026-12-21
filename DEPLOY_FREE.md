@@ -4,7 +4,7 @@
 
 | Capa | Servicio | URL resultante |
 |---|---|---|
-| Frontend (Angular) | Cloudflare Pages | `https://tfm-unir-demo.pages.dev` |
+| Frontend (Angular) | Netlify | `https://tfm-unir-demo-netlify.netlify.app` |
 | Backend (Express) | Render (Web Service Free) | `https://tfm-unir-api.onrender.com` |
 | Base de datos | TiDB Cloud Starter (MySQL compatible) | endpoint público con TLS de TiDB |
 
@@ -69,7 +69,7 @@ Listo: 10 usuarios, 39 artículos y 32 categorías.
 | `DB_PASS` | la contraseña de TiDB Cloud |
 | `DB_NAME` | `Proyecto_Final_UNIR_demo` |
 | `JWT_SECRET` | genera uno con `node -e "console.log(require('crypto').randomBytes(32).toString('hex'))"` |
-| `FRONTEND_URL` | `https://tfm-unir-demo.pages.dev` (el nombre de proyecto de Cloudflare del paso 3) |
+| `FRONTEND_URL` | `https://tfm-unir-demo-netlify.netlify.app` (el site name de Netlify del paso 3) |
 
 4. Render desplegará automáticamente. El nombre del servicio será `tfm-unir-api`, así que la URL será `https://tfm-unir-api.onrender.com`.
 5. Comprueba:
@@ -85,38 +85,37 @@ https://tfm-unir-api.onrender.com/api/docs         → Swagger
 
 ---
 
-## 3. Frontend en Cloudflare Pages
+## 3. Frontend en Netlify
 
-1. Entra en https://dash.cloudflare.com → **Workers & Pages → Create application**.
-2. Entre las opciones elige **From Git repository** (en algunas versiones aparece como *Import an existing Git repository*) → **GitHub** y selecciona el mismo repo.
-3. Si aparece **Begin setup**, púlsalo. En versiones nuevas los campos de **Set up builds and deployments** se muestran directamente; rellénalos sin más.
-4. Configura el build:
+1. Entra en https://app.netlify.com/signup y regístrate con **GitHub**.
+2. Pulsa **Add new project → Import an existing project** (o *Import from Git*) y selecciona el repo **`Rafaelflores1/e-comerce-Tech`**.
+3. Configura el build:
 
 | Campo | Valor |
 |---|---|
-| Project name | `tfm-unir-demo` |
-| Production branch | `master` |
-| Root directory (advanced) → Path | `Ecomerce-Frontend/frontend` |
+| Branch to deploy | `master` |
+| Base directory | `Ecomerce-Frontend/frontend` |
 | Build command | `npm ci && npm run build:cloud` |
-| Build output directory | `dist/TFM_UNIR/browser` |
+| Publish directory | `dist/TFM_UNIR/browser` |
+| Site name | `tfm-unir-demo-netlify` → `https://tfm-unir-demo-netlify.netlify.app` |
 
-5. Añade las variables de entorno del build:
+4. En **Advanced → Environment variables** añade:
 
 | Variable | Valor |
 |---|---|
 | `BACKEND_URL` | `https://tfm-unir-api.onrender.com` |
 | `NODE_VERSION` | `22.14.0` |
 
-6. Si `tfm-unir-demo` está ocupado, elige otro nombre y actualiza `FRONTEND_URL` en Render.
-7. Pulsa **Save and Deploy**. La URL será `https://tfm-unir-demo.pages.dev`.
+5. Pulsa **Deploy site**.
+6. Comprueba que en `render.yaml` (ya actualizado) `FRONTEND_URL` es `https://tfm-unir-demo-netlify.netlify.app`. En Render ve a tu Blueprint y pulsa **Sync**, o edita la variable a mano y guarda.
 
-> Alternativa: Netlify. Usa `Ecomerce-Frontend/frontend` como base directory, `npm ci && npm run build:cloud` como comando y `dist/TFM_UNIR/browser` como publish directory, con las mismas variables.
+> Nota: Cloudflare redirige los proyectos Git nuevos a *Workers Builds*, que no encaja con este Angular estático. Por eso usamos Netlify.
 
 ---
 
 ## 4. Probar la demo
 
-Abre `https://tfm-unir-demo.pages.dev`.
+Abre `https://tfm-unir-demo-netlify.netlify.app`.
 
 | Rol | Email | Password |
 |---|---|---|
@@ -136,13 +135,13 @@ Pega esto en **Destacados** o en la sección **Proyectos**:
 
 > 🎓 Proyecto final de UNIR — plataforma de compraventa de tecnología de segunda mano.
 >
-> 🔗 Demo en vivo: https://tfm-unir-demo.pages.dev
+> 🔗 Demo en vivo: https://tfm-unir-demo-netlify.netlify.app
 > 📚 API / Swagger: https://tfm-unir-api.onrender.com/api/docs
 > 💻 Código: https://github.com/Rafaelflores1/e-comerce-Tech
 >
 > Acceso de prueba: `sofia@example.com` / `password` (también hay cuentas de moderador y administrador).
 >
-> Stack: Angular 21, Express 5, MySQL, Docker Compose, Nginx, JWT y Swagger. Backend en Render, frontend en Cloudflare Pages y base de datos TiDB Cloud, todo en planes gratuitos.
+> Stack: Angular 21, Express 5, MySQL, Docker Compose, Nginx, JWT y Swagger. Backend en Render, frontend en Netlify y base de datos TiDB Cloud, todo en planes gratuitos.
 
 ---
 
