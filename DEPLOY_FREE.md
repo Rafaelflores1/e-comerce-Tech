@@ -26,15 +26,22 @@ git push origin master
 
 ## 1. Base de datos gratuita (TiDB Cloud Starter)
 
-1. Entra en https://tidbcloud.com y crea una cuenta (plan **Starter**, gratis, sin tarjeta).
-2. Crea un cluster **Starter** y espera a que esté `Running`.
-3. En el cluster crea una base de datos nueva llamada `Proyecto_Final_UNIR_demo`.
-4. En **Connect** copia:
+1. Entra en https://tidbcloud.com y crea una cuenta (puedes registrarte con GitHub).
+2. En **My TiDB** pulsa **Create Resource**.
+3. Selecciona el plan **Starter** y la compatibilidad **MySQL Compatible** (no la de PostgreSQL).
+4. Ponle un nombre (p. ej. `tfm-unir`), elige proveedor AWS y la región más cercana (p. ej. Frankfurt/Europa).
+5. Deja el **spending limit en 0** para que siga siendo gratis. No hace falta tarjeta. Pulsa **Create**: tarda ~30 segundos.
+6. En **Connect** (arriba a la derecha de la instancia) copia:
    - `Host` (parecido a `gateway01.eu-central-1.prod.aws.tidbcloud.com`)
    - `Port`: `4000`
-   - `User` (parecido a `xxxxxxxx.root`)
-   - `Password`
-5. En tu máquina, desde `Ecomerce-Backend`:
+   - `User`: tiene un prefijo único, por ejemplo `3pTAoNNegb47Uc8.root`. En la app ponlo **sin comillas** y tal cual aparece.
+   - `Password`: pulsa **Generate Password** si aún no la tienes y guárdala en un lugar seguro (no se vuelve a mostrar).
+7. En **Settings → Networking** verifica que **Public Endpoint** esté activo. TiDB Cloud permite todas las IPs por defecto (`Allow_all_public_connections`): déjalo así, porque Render conectará desde IPs que cambian. TiDB exige TLS; el proyecto ya envía `DB_SSL=true`.
+8. Crea la base de datos `Proyecto_Final_UNIR_demo` desde el **SQL Editor** de la instancia:
+   ```sql
+   CREATE DATABASE Proyecto_Final_UNIR_demo;
+   ```
+9. En tu máquina, desde `Ecomerce-Backend`:
 
 ```bash
 copy .env.demo.example .env   # Windows
