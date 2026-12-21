@@ -13,3 +13,7 @@ docker compose up --build -d
 - MySQL: `localhost:3307`
 
 Ver [DOCKER.md](DOCKER.md) para credenciales, datos semilla y comandos útiles.
+
+## Demo pública para LinkedIn
+
+Ver [DEPLOY_FREE.md](DEPLOY_FREE.md) para publicarlo gratis con Render + Cloudflare Pages + TiDB Cloud.

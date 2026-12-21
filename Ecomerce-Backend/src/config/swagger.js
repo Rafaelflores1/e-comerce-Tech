@@ -9,7 +9,10 @@ const options = {
       description: 'API REST para la plataforma de compraventa de tecnología de segunda mano (UNIR TFM)',
     },
     servers: [
-      { url: process.env.API_URL || 'http://localhost:3000', description: 'Servidor activo' },
+      {
+        url: process.env.API_URL || process.env.RENDER_EXTERNAL_URL || 'http://localhost:3000',
+        description: 'Servidor activo',
+      },
     ],
     components: {
       securitySchemes: {

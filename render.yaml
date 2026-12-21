@@ -1,0 +1,35 @@
+# Despliegue gratuito del backend en Render.
+# Antes de aplicar este Blueprint crea el cluster TiDB Cloud Starter.
+# Sustituye TU_USUARIO/TU_REPO por tu repositorio de GitHub.
+services:
+  - type: web
+    name: tfm-unir-api
+    runtime: node
+    plan: free
+    repo: https://github.com/Rafaelflores1/e-comerce-Tech.git
+    rootDir: Ecomerce-Backend
+    buildCommand: npm ci --omit=dev
+    startCommand: npm start
+    envVars:
+      - key: NODE_VERSION
+        value: 20.19.0
+      - key: NODE_ENV
+        value: production
+      - key: DB_HOST
+        sync: false
+      - key: DB_PORT
+        value: "4000"
+      - key: DB_USER
+        sync: false
+      - key: DB_PASS
+        sync: false
+      - key: DB_NAME
+        sync: false
+      - key: DB_SSL
+        value: "true"
+      - key: JWT_SECRET
+        sync: false
+      - key: JWT_EXPIRES_IN
+        value: 7d
+      - key: FRONTEND_URL
+        sync: false
