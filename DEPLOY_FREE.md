@@ -89,25 +89,26 @@ https://tfm-unir-api.onrender.com/api/docs         → Swagger
 
 1. Entra en https://dash.cloudflare.com → **Workers & Pages → Create application**.
 2. Entre las opciones elige **From Git repository** (en algunas versiones aparece como *Import an existing Git repository*) → **GitHub** y selecciona el mismo repo.
-3. Configura el build:
+3. Pulsa **Begin setup**. Se abre la pantalla **Set up builds and deployments** con los campos del build.
+4. Configura el build:
 
 | Campo | Valor |
 |---|---|
 | Project name | `tfm-unir-demo` |
 | Production branch | `master` |
-| Root directory | `Ecomerce-Frontend/frontend` |
+| Root directory (advanced) → Path | `Ecomerce-Frontend/frontend` |
 | Build command | `npm ci && npm run build:cloud` |
 | Build output directory | `dist/TFM_UNIR/browser` |
 
-4. Añade las variables de entorno del build:
+5. Añade las variables de entorno del build:
 
 | Variable | Valor |
 |---|---|
 | `BACKEND_URL` | `https://tfm-unir-api.onrender.com` |
 | `NODE_VERSION` | `22.14.0` |
 
-5. Si `tfm-unir-demo` está ocupado, elige otro nombre y actualiza `FRONTEND_URL` en Render.
-6. Pulsa **Save and Deploy**. La URL será `https://tfm-unir-demo.pages.dev`.
+6. Si `tfm-unir-demo` está ocupado, elige otro nombre y actualiza `FRONTEND_URL` en Render.
+7. Pulsa **Save and Deploy**. La URL será `https://tfm-unir-demo.pages.dev`.
 
 > Alternativa: Netlify. Usa `Ecomerce-Frontend/frontend` como base directory, `npm ci && npm run build:cloud` como comando y `dist/TFM_UNIR/browser` como publish directory, con las mismas variables.
 
