@@ -89,7 +89,7 @@ https://tfm-unir-api.onrender.com/api/docs         → Swagger
 
 1. Entra en https://dash.cloudflare.com → **Workers & Pages → Create application**.
 2. Entre las opciones elige **From Git repository** (en algunas versiones aparece como *Import an existing Git repository*) → **GitHub** y selecciona el mismo repo.
-3. Pulsa **Begin setup**. Se abre la pantalla **Set up builds and deployments** con los campos del build.
+3. Si aparece **Begin setup**, púlsalo. En versiones nuevas los campos de **Set up builds and deployments** se muestran directamente; rellénalos sin más.
 4. Configura el build:
 
 | Campo | Valor |
