@@ -37,10 +37,7 @@ git push origin master
    - `User`: tiene un prefijo único, por ejemplo `3pTAoNNegb47Uc8.root`. En la app ponlo **sin comillas** y tal cual aparece.
    - `Password`: pulsa **Generate Password** si aún no la tienes y guárdala en un lugar seguro (no se vuelve a mostrar).
 7. En **Settings → Networking** verifica que **Public Endpoint** esté activo. TiDB Cloud permite todas las IPs por defecto (`Allow_all_public_connections`): déjalo así, porque Render conectará desde IPs que cambian. TiDB exige TLS; el proyecto ya envía `DB_SSL=true`.
-8. Crea la base de datos `Proyecto_Final_UNIR_demo` desde el **SQL Editor** de la instancia:
-   ```sql
-   CREATE DATABASE Proyecto_Final_UNIR_demo;
-   ```
+8. **No hace falta crear la BD a mano.** El script de importación crea `Proyecto_Final_UNIR_demo` automáticamente. Ignora el desplegable `DATABASE` del cuadro Connect (solo muestra `sys`/`test`) y deja `DB_NAME=Proyecto_Final_UNIR_demo` en tu `.env`.
 9. En tu máquina, desde `Ecomerce-Backend`:
 
 ```bash

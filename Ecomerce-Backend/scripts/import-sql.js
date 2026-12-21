@@ -33,15 +33,31 @@ function prepareSql(file) {
 }
 
 (async () => {
-  const connection = await mysql.createConnection({
+  const dbName = process.env.DB_NAME;
+  if (!/^[A-Za-z0-9_]+$/.test(dbName)) {
+    throw new Error(`DB_NAME no válido (solo letras, números y guion bajo): ${dbName}`);
+  }
+
+  const options = {
     host: process.env.DB_HOST,
     port: Number(process.env.DB_PORT || 3306),
     user: process.env.DB_USER,
     password: process.env.DB_PASS,
-    database: process.env.DB_NAME,
     multipleStatements: true,
     ...(process.env.DB_SSL === 'true' ? { ssl: { rejectUnauthorized: false } } : {}),
-  });
+  };
+
+  // En TiDB Cloud el desplegable de Connect solo muestra sys/test.
+  // Creamos la BD aquí mismo para no depender del panel.
+  const bootstrap = await mysql.createConnection(options);
+  try {
+    await bootstrap.query(`CREATE DATABASE IF NOT EXISTS \`${dbName}\``);
+    console.log(`Base de datos ${dbName} lista.`);
+  } finally {
+    await bootstrap.end();
+  }
+
+  const connection = await mysql.createConnection({ ...options, database: dbName });
 
   try {
     console.log(`Importando esquema en ${process.env.DB_NAME}...`);
