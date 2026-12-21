@@ -45,6 +45,12 @@ export class ReportDetailComponent implements OnInit {
     this.error = null;
     this.moderationService.getReportById(id).subscribe({
       next: (r: any) => {
+        const rawImage = String(r.item_image_url || '').replace(/^\/+/, '');
+        const imageUrl =
+          !rawImage || rawImage.startsWith('http') || rawImage.startsWith('data:')
+            ? rawImage
+            : `${environment.serverUrl}/${rawImage.startsWith('uploads-imagen/') ? '' : 'uploads-imagen/'}${rawImage}`;
+
         this.reporte = {
           id: r.id,
           item_id: r.item_id,
@@ -56,9 +62,7 @@ export class ReportDetailComponent implements OnInit {
           vendedor: r.seller_username || r.reporter_username || 'Desconocido',
           ubicacion: r.item_location || 'No especificada',
           estado: this.conditionLabels[r.item_condition] || r.item_condition || 'No especificado',
-          imagen: r.item_image_url
-            ? (r.item_image_url.startsWith('http') ? r.item_image_url : `${environment.serverUrl}/${r.item_image_url}`)
-            : '',
+          imagen: imageUrl,
           motivo: r.reason || 'Sin motivo especificado',
           descripcion: r.item_description || 'Sin descripción.',
           reporter_username: r.reporter_username || 'Desconocido',

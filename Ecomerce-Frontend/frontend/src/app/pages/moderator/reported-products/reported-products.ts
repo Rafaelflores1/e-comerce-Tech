@@ -142,8 +142,9 @@ export class ReportedProductsComponent implements OnInit {
     }
 
     const backendBaseUrl = environment.serverUrl;
-    const cleanPath = rawUrl.startsWith('/') ? rawUrl : `/${rawUrl}`;
-    
-    return `${backendBaseUrl}${cleanPath}`;
+    const cleanPath = String(rawUrl).replace(/^\/+/, '');
+
+    // Las fotos subidas se guardan como nombre de archivo suelto en /uploads-imagen
+    return `${backendBaseUrl}/${cleanPath.startsWith('uploads-imagen/') ? '' : 'uploads-imagen/'}${cleanPath}`;
   }
 }

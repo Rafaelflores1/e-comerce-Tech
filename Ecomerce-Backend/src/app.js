@@ -9,6 +9,9 @@ const errorMiddleware = require('./middlewares/error.middleware');
 
 const app = express();
 
+// El backend corre detrás del proxy de Nginx (frontend en el mismo compose)
+app.set('trust proxy', 1);
+
 app.use(helmet({ crossOriginResourcePolicy: { policy: 'cross-origin' } }));
 
 const allowedOrigins = (process.env.FRONTEND_URL || 'http://localhost:4200')
