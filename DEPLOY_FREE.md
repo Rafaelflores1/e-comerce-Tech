@@ -83,6 +83,24 @@ https://tfm-unir-api.onrender.com/api/docs         → Swagger
 
 > Si prefieres crear el servicio a mano en lugar del Blueprint: **New → Web Service**, selecciona el repo, `Root Directory = Ecomerce-Backend`, `Runtime = Node`, `Plan = Free`, `Build Command = npm ci --omit=dev`, `Start Command = npm start` y las mismas variables de entorno.
 
+### Cambiar `FRONTEND_URL` después de crear el Blueprint
+
+**Forma recomendada (a mano, más rápida):**
+
+1. En https://dashboard.render.com pulsa el servicio **`tfm-unir-api`**.
+2. En el menú lateral pulsa **Environment**.
+3. Busca la fila `FRONTEND_URL` y pulsa el icono de **Edit / lápiz**.
+4. Pon `https://tfm-unir-demo-netlify.netlify.app` y pulsa **Save Changes**.
+5. Render suele desplegar solo; si no, pulsa **Manual Deploy → Deploy latest commit**.
+
+**Forma alternativa (sincronizar el Blueprint):**
+
+1. En el menú lateral de Render pulsa **Blueprints** (o **Infrastructure**).
+2. Abre el Blueprint creado desde este repo.
+3. Pulsa **Sync** / **Sync changes** y confirma el plan.
+
+> Ojo: Render **ignora las variables con `sync: false` al actualizar** un Blueprint. Por eso, para secretos como `DB_PASS` usa siempre **Environment** del servicio. `FRONTEND_URL` ya no es `sync: false` en `render.yaml`, pero editarla a mano es igual de válido.
+
 ---
 
 ## 3. Frontend en Netlify
