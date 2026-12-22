@@ -201,27 +201,31 @@ Acceso demo (password: password):
 
 > Incluir la cuenta de administrador es clave: permite al reclutador abrir el panel de administración, moderación, incidencias y estadísticas, que es la parte más representativa del TFM. Pon las tres cuentas en una línea compacta para no recargar la tarjeta.
 
-### Opción B — Para un **post** (más storytelling)
+### Opción B — Para un **post** (más storytelling, recomendada)
 
-> Acabo de terminar el proyecto final del máster en UNIR y quería compartirlo porque creo que puede interesar a quienes buscan un perfil Full Stack con experiencia real desplegando de punta a punta. 🙌
->
-> Es una plataforma de compraventa de tecnología de segunda mano. Además del catálogo y la publicación de artículos, incluye favoritos, mensajería entre usuarios, notificaciones, reportes, estadísticas y **control de acceso por roles** con tres dashboards distintos: usuario, moderador y administrador.
->
-> Lo que más me enseñó fue la parte de infraestructura:
->
-> · Entorno local reproducible con **Docker Compose** (frontend, backend y MySQL) y **Nginx** como reverse proxy, sin instalar nada en la máquina.  
-> · **Autenticación JWT** y API REST documentada con **Swagger**.  
-> · Despliegue público 100 % gratuito con **GitHub → Netlify (Angular) + Render (Express) + TiDB Cloud (MySQL compatible)**, con TLS y CI/CD automático en cada push.
->
-> Puedes probarlo aquí 👇  
-> 🔗 https://tfm-unir-demo-netlify.netlify.app  
-> 📚 Swagger: https://tfm-unir-api.onrender.com/api/docs  
-> 💻 Repo: https://github.com/Rafaelflores1/e-comerce-Tech  
-> 👤 Demo: `sofia@example.com` / `password`
->
-> Si estáis buscando un **desarrollador Full Stack Junior** con Angular, Node, Docker y ganas de aprender en equipo, me encantaría conversar. ¡Comentarios y feedback bienvenidos! 💬
->
-> #Angular #NodeJS #FullStack #Docker #MySQL #TFM #UNIR #OpenToWork
+```text
+Acabo de terminar el proyecto final del máster en UNIR y quería compartirlo porque puede interesar a quienes buscan un perfil Full Stack con experiencia real desplegando de punta a punta. 🙌
+
+Es una plataforma de compraventa de tecnología de segunda mano. Además del catálogo y la publicación de artículos, incluye favoritos, mensajería entre usuarios, notificaciones, reportes, estadísticas y control de acceso por roles con tres dashboards distintos: usuario, moderador y administrador.
+
+Lo que más me enseñó fue la parte de infraestructura:
+
+· Entorno local reproducible con Docker Compose (frontend, backend y MySQL) y Nginx como reverse proxy, sin instalar nada en la máquina.
+· Autenticación JWT y API REST documentada con Swagger.
+· Despliegue público 100 % gratuito con GitHub → Netlify (Angular) + Render (Express) + TiDB Cloud (MySQL compatible), con TLS y CI/CD automático en cada push.
+
+Puedes probarlo aquí 👇
+🔗 https://tfm-unir-demo-netlify.netlify.app
+📚 Swagger: https://tfm-unir-api.onrender.com/api/docs
+💻 Repo: https://github.com/Rafaelflores1/e-comerce-Tech
+
+👤 Para probar el rol de administrador (panel de moderación, reportes y estadísticas): laura.admin@example.com / password
+También disponibles: sofia@example.com (usuario) y carlos.mod@example.com (moderador), misma clave.
+
+Si estáis buscando un desarrollador Full Stack Junior con Angular, Node, Docker y ganas de aprender en equipo, me encantaría conversar. ¡Comentarios y feedback bienvenidos! 💬
+
+#Angular #NodeJS #FullStack #Docker #MySQL #TFM #UNIR #OpenToWork
+```
 
 ---
 
