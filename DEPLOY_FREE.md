@@ -182,6 +182,25 @@ Comprueba que cargan categorías, artículos, imágenes, login, favoritos y el p
 
 > #Angular #NodeJS #FullStack #Docker #MySQL #DesarrolloWeb
 
+### Texto exacto para la tarjeta de **Destacados**
+
+**Título:**
+```text
+TFM UNIR | Demo en vivo — Compraventa de tecnología
+```
+
+**Descripción:**
+```text
+Plataforma full stack de compraventa de tecnología de segunda mano: catálogo, favoritos, mensajería, reportes y 3 roles con panel propio. Angular, Express, MySQL, JWT y Docker.
+
+Acceso demo (password: password):
+· Usuario: sofia@example.com
+· Moderador: carlos.mod@example.com
+· Admin: laura.admin@example.com
+```
+
+> Incluir la cuenta de administrador es clave: permite al reclutador abrir el panel de administración, moderación, incidencias y estadísticas, que es la parte más representativa del TFM. Pon las tres cuentas en una línea compacta para no recargar la tarjeta.
+
 ### Opción B — Para un **post** (más storytelling)
 
 > Acabo de terminar el proyecto final del máster en UNIR y quería compartirlo porque creo que puede interesar a quienes buscan un perfil Full Stack con experiencia real desplegando de punta a punta. 🙌
