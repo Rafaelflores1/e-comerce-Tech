@@ -166,17 +166,43 @@ Comprueba que cargan categorías, artículos, imágenes, login, favoritos y el p
 
 ## 5. Texto listo para LinkedIn
 
-Pega esto en **Destacados** o en la sección **Proyectos**:
+### Opción A — Para **Destacados / Proyectos** (recomendada, escaneable)
 
-> 🎓 Proyecto final de UNIR — plataforma de compraventa de tecnología de segunda mano.
->
-> 🔗 Demo en vivo: https://tfm-unir-demo-netlify.netlify.app
-> 📚 API / Swagger: https://tfm-unir-api.onrender.com/api/docs
+> 🎓 **TFM UNIR | Plataforma de compraventa de tecnología de segunda mano — en producción y lista para probar**
+
+> Más que un CRUD: catálogo con 32 categorías, publicación de artículos, favoritos, mensajería, notificaciones, reportes y **3 roles con panel propio** (usuario, moderador y administrador), con API REST documentada en Swagger.
+
+> 🔗 Demo en vivo: https://tfm-unir-demo-netlify.netlify.app  
+> 📚 API / Swagger: https://tfm-unir-api.onrender.com/api/docs  
 > 💻 Código: https://github.com/Rafaelflores1/e-comerce-Tech
+
+> Acceso rápido: `sofia@example.com` / `password` (también `carlos.mod@example.com` y `laura.admin@example.com`, misma clave).
+
+> **Stack:** Angular 21 · Express 5 · MySQL (TiDB Cloud) · JWT · Docker Compose + Nginx · CI/CD con GitHub → Netlify + Render. Todo en planes gratuitos, con HTTPS.
+
+> #Angular #NodeJS #FullStack #Docker #MySQL #DesarrolloWeb
+
+### Opción B — Para un **post** (más storytelling)
+
+> Acabo de terminar el proyecto final del máster en UNIR y quería compartirlo porque creo que puede interesar a quienes buscan un perfil Full Stack con experiencia real desplegando de punta a punta. 🙌
 >
-> Acceso de prueba: `sofia@example.com` / `password` (también hay cuentas de moderador y administrador).
+> Es una plataforma de compraventa de tecnología de segunda mano. Además del catálogo y la publicación de artículos, incluye favoritos, mensajería entre usuarios, notificaciones, reportes, estadísticas y **control de acceso por roles** con tres dashboards distintos: usuario, moderador y administrador.
 >
-> Stack: Angular 21, Express 5, MySQL, Docker Compose, Nginx, JWT y Swagger. Backend en Render, frontend en Netlify y base de datos TiDB Cloud, todo en planes gratuitos.
+> Lo que más me enseñó fue la parte de infraestructura:
+>
+> · Entorno local reproducible con **Docker Compose** (frontend, backend y MySQL) y **Nginx** como reverse proxy, sin instalar nada en la máquina.  
+> · **Autenticación JWT** y API REST documentada con **Swagger**.  
+> · Despliegue público 100 % gratuito con **GitHub → Netlify (Angular) + Render (Express) + TiDB Cloud (MySQL compatible)**, con TLS y CI/CD automático en cada push.
+>
+> Puedes probarlo aquí 👇  
+> 🔗 https://tfm-unir-demo-netlify.netlify.app  
+> 📚 Swagger: https://tfm-unir-api.onrender.com/api/docs  
+> 💻 Repo: https://github.com/Rafaelflores1/e-comerce-Tech  
+> 👤 Demo: `sofia@example.com` / `password`
+>
+> Si estáis buscando un **desarrollador Full Stack Junior** con Angular, Node, Docker y ganas de aprender en equipo, me encantaría conversar. ¡Comentarios y feedback bienvenidos! 💬
+>
+> #Angular #NodeJS #FullStack #Docker #MySQL #TFM #UNIR #OpenToWork
 
 ---
 

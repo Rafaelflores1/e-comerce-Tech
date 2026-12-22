@@ -16,4 +16,4 @@ Ver [DOCKER.md](DOCKER.md) para credenciales, datos semilla y comandos útiles.
 
 ## Demo pública para LinkedIn
 
-Ver [DEPLOY_FREE.md](DEPLOY_FREE.md) para publicarlo gratis con Render + Cloudflare Pages + TiDB Cloud.
+Ver [DEPLOY_FREE.md](DEPLOY_FREE.md) para publicarlo gratis con Render + Netlify + TiDB Cloud.
