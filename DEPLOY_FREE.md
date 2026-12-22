@@ -127,8 +127,12 @@ https://tfm-unir-api.onrender.com/api/docs         → Swagger
 | `NODE_VERSION` | `22.14.0` |
 
 5. Pulsa **Deploy site**.
-6. Copia la URL real que muestra Netlify en **Site overview → Site details**. Si el nombre estaba ocupado, Netlify añade un sufijo (p. ej. `tfm-unir-demo-netlify-abc123.netlify.app`).
-7. Pon esa misma URL en `FRONTEND_URL` en Render (**tfm-unir-api → Environment**) y guarda.
+6. **Haz el proyecto público** (obligatorio): Netlify crea los proyectos nuevos como *private* por defecto y devuelve `401 Login Redirect` a quien no esté logueado en tu cuenta.
+   - **Project configuration → General → Visitor access → Project visibility → Edit visibility → Public → Save**
+   - (En interfaces antiguas: **Site settings → General → Visitor access → Public**.)
+   - Compruébalo en una ventana de incógnito o con `curl -I https://tfm-unir-demo-netlify.netlify.app`: debe dar `HTTP/1.1 200 OK`.
+7. Copia la URL real que muestra Netlify en **Site overview → Site details**. Si el nombre estaba ocupado, Netlify añade un sufijo (p. ej. `tfm-unir-demo-netlify-abc123.netlify.app`).
+8. Pon esa misma URL en `FRONTEND_URL` en Render (**tfm-unir-api → Environment**) y guarda.
 
 > Nota: Cloudflare redirige los proyectos Git nuevos a *Workers Builds*, que no encaja con este Angular estático. Por eso usamos Netlify.
 
